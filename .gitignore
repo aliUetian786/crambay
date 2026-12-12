@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+!.env.example
+apps/api/storage/
+.expo/
+apps/mobile/ios/
+apps/mobile/android/
+*.log
+.DS_Store
+next-env.d.ts
+
+# Deployment
+.vercel/
+deploy.secrets.env

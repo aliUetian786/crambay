@@ -1,0 +1,78 @@
+name: Android APK
+
+# Builds an installable APK of the mobile app and publishes it on the "apk-latest" GitHub release.
+# Runs on every push that touches the mobile app or the shared package, or manually (Actions tab → Run workflow).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/mobile/**'
+      - 'packages/shared/**'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # Set the repository variable EXPO_PUBLIC_API_URL (Settings → Secrets and variables → Actions → Variables)
+      # to point the app at another API.
+      EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL || 'https://crambay-api.vercel.app/api' }}
+      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ vars.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID }}
+      EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID: ${{ vars.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID }}
+      EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: ${{ vars.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID }}
+      NODE_ENV: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Install mobile dependencies
+        working-directory: apps/mobile
+        run: npm ci --include=dev
+
+      - name: Generate the native Android project
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Build release APK
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
+
+      - name: Rename APK
+        run: cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk CramBay.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CramBay-apk
+          path: CramBay.apk
+
+      - name: Publish on the apk-latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="Latest Android build of CramBay (commit ${GITHUB_SHA::7}). API: ${EXPO_PUBLIC_API_URL}. Download CramBay.apk and open it on your phone (allow installing from unknown sources)."
+          if gh release view apk-latest >/dev/null 2>&1; then
+            gh release upload apk-latest CramBay.apk --clobber
+            gh release edit apk-latest --notes "$NOTES" --target "$GITHUB_SHA"
+          else
+            gh release create apk-latest CramBay.apk --title "CramBay Android APK" --notes "$NOTES" --target "$GITHUB_SHA"
+          fi

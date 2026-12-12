@@ -1,0 +1,335 @@
+// CramBay database schema
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SELLER
+  BUYER
+  ADMIN
+}
+
+enum AuthProvider {
+  EMAIL
+  GOOGLE
+}
+
+enum NoteStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum PurchaseStatus {
+  /// order number issued (buyer opened the note), nothing confirmed yet
+  AWAITING_PAYMENT
+  /// buyer confirmed payment (in-app proof or WhatsApp), waiting for an admin
+  PENDING
+  APPROVED
+  REJECTED
+  REVOKED
+}
+
+enum PaymentMethod {
+  MANUAL
+  GATEWAY
+}
+
+enum ConfirmChannel {
+  IN_APP
+  WHATSAPP
+}
+
+enum NotificationType {
+  PURCHASE_SUBMITTED
+  PURCHASE_APPROVED
+  PURCHASE_REJECTED
+  ACCESS_EXTENDED
+  ACCESS_REVOKED
+  ACCESS_EXPIRED
+  NOTE_APPROVED
+  NOTE_REJECTED
+  NOTE_SOLD
+  SYSTEM
+}
+
+// ---------------------------------------------------------------------------
+// Users & auth
+// ---------------------------------------------------------------------------
+
+model User {
+  id                String       @id @default(cuid())
+  name              String
+  email             String       @unique
+  passwordHash      String?
+  authProvider      AuthProvider @default(EMAIL)
+  googleId          String?      @unique
+  /// null until a Google user completes their profile
+  role              Role?
+  universityId      String?
+  departmentId      String?
+  profilePicKey     String?
+  emailVerified     Boolean      @default(false)
+  isBlocked         Boolean      @default(false)
+  canViewSalesStats Boolean      @default(false)
+  /// soft delete: deleted users can't log in and are hidden from lists
+  deletedAt         DateTime?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  university         University?              @relation(fields: [universityId], references: [id], onDelete: SetNull)
+  department         Department?              @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  subjects           UserSubject[]
+  notes              Note[]                   @relation("SellerNotes")
+  purchases          Purchase[]               @relation("BuyerPurchases")
+  approvedPurchases  Purchase[]               @relation("PurchaseApprover")
+  notifications      Notification[]
+  refreshTokens      RefreshToken[]
+  devices            Device[]
+  verificationTokens EmailVerificationToken[]
+  activities         ActivityLog[]
+
+  @@index([role])
+  @@index([universityId, departmentId])
+}
+
+model RefreshToken {
+  id         String    @id @default(cuid())
+  userId     String
+  /// sha256 of the opaque token; the raw token is never stored
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  replacedBy String?
+  userAgent  String?
+  /// the device this session belongs to (null for admins, who have no device limit)
+  deviceId   String?
+  createdAt  DateTime  @default(now())
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device Device? @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([deviceId])
+}
+
+/// A device (browser or phone) an account is signed in on. Max 2 active per account;
+/// a brand-new device can only be added 24 h after the previous one (see DevicesService).
+model Device {
+  id         String    @id @default(cuid())
+  userId     String
+  /// random id generated and kept by the client (localStorage on web, SecureStore on mobile)
+  deviceKey  String
+  name       String
+  /// first sign-in on this device: starts the new-device cooldown
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  /// set when the user logs out on it / removes it; frees the slot
+  revokedAt  DateTime?
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokens RefreshToken[]
+
+  @@unique([userId, deviceKey])
+  @@index([userId, revokedAt])
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Catalog: University -> Department -> Subject (course)
+// ---------------------------------------------------------------------------
+
+model University {
+  id           String   @id @default(cuid())
+  name         String   @unique
+  /// Reserved for a future university-email restriction (e.g. ["nust.edu.pk"]).
+  emailDomains String[] @default([])
+  createdAt    DateTime @default(now())
+
+  departments Department[]
+  users       User[]
+  notes       Note[]
+}
+
+model Department {
+  id           String   @id @default(cuid())
+  name         String
+  universityId String
+  createdAt    DateTime @default(now())
+
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  subjects   Subject[]
+  users      User[]
+  notes      Note[]
+
+  @@unique([universityId, name])
+}
+
+model Subject {
+  id           String   @id @default(cuid())
+  name         String
+  code         String?
+  departmentId String
+  createdAt    DateTime @default(now())
+
+  department Department    @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  users      UserSubject[]
+  notes      Note[]
+
+  @@unique([departmentId, name])
+}
+
+model UserSubject {
+  userId    String
+  subjectId String
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@id([userId, subjectId])
+}
+
+// ---------------------------------------------------------------------------
+// Notes & purchases
+// ---------------------------------------------------------------------------
+
+model Note {
+  id              String     @id @default(cuid())
+  sellerId        String
+  title           String
+  description     String
+  universityId    String
+  departmentId    String
+  subjectId       String
+  semester        Int
+  /// price set by the seller (whole currency units)
+  sellerPrice     Int
+  /// admin override; when set it wins over sellerPrice (Business rule 6)
+  adminPrice      Int?
+  /// effective price shown to buyers = adminPrice ?? sellerPrice (kept in sync by the API, used for sorting)
+  price           Int
+  fileKey         String
+  fileSize        Int
+  pageCount       Int
+  previewPages    Int        @default(2)
+  status          NoteStatus @default(PENDING)
+  rejectionReason String?
+  isFeatured      Boolean    @default(false)
+  reviewedAt      DateTime?
+  /// soft delete: hidden from browse, but buyers with active access keep it
+  deletedAt       DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  seller     User       @relation("SellerNotes", fields: [sellerId], references: [id], onDelete: Cascade)
+  university University @relation(fields: [universityId], references: [id], onDelete: Restrict)
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  subject    Subject    @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  purchases  Purchase[]
+
+  @@index([status, deletedAt])
+  @@index([universityId, departmentId, subjectId])
+  @@index([sellerId])
+  @@index([price])
+}
+
+model Purchase {
+  id                  String          @id @default(cuid())
+  /// order number shown to the buyer and quoted in WhatsApp confirmations, e.g. CB-7K3P9Q
+  orderCode           String          @unique
+  buyerId             String
+  noteId              String
+  /// effective price at the moment of purchase
+  amount              Int
+  paymentMethod       PaymentMethod   @default(MANUAL)
+  /// label of the admin account the buyer paid into, e.g. "JazzCash — 0300…"
+  paymentAccountLabel String?
+  /// null until the buyer submits it in the app (WhatsApp confirmations may not have one)
+  transactionId       String?
+  proofImageKey       String?
+  confirmChannel      ConfirmChannel?
+  /// when the buyer confirmed payment (status went to PENDING)
+  submittedAt         DateTime?
+  /// reserved for an online payment gateway (charge/session id)
+  gatewayRef          String?
+  status              PurchaseStatus  @default(AWAITING_PAYMENT)
+  rejectionReason     String?
+  approvedById        String?
+  reviewedAt          DateTime?
+  accessStart         DateTime?
+  accessEnd           DateTime?
+  /// set by the expiry job once the buyer was told their access ended
+  expiryNotifiedAt    DateTime?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  buyer      User  @relation("BuyerPurchases", fields: [buyerId], references: [id], onDelete: Cascade)
+  note       Note  @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  approvedBy User? @relation("PurchaseApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+
+  @@index([buyerId, noteId])
+  @@index([status])
+  @@index([status, accessEnd])
+  @@index([transactionId])
+}
+
+// ---------------------------------------------------------------------------
+// Notifications, settings, activity
+// ---------------------------------------------------------------------------
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  message   String
+  link      String?
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read])
+}
+
+/// Admin-editable key/value settings (payment accounts, preview pages, …)
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+/// Audit trail used for the seller "History" page and admin auditing.
+model ActivityLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String
+  message    String
+  entityType String?
+  entityId   String?
+  meta       Json?
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+}

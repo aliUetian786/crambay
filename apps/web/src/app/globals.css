@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+/* Dark mode is class based so users can override the OS setting (see ThemeProvider). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * CramBay colour rule: three colours only — Neutral, Primary (indigo), Accent (coral) —
+ * each with a light and a softened dark value. Values mirror packages/shared/src/theme.ts.
+ * Components must only use these tokens (bg-surface, text-ink, bg-primary, text-accent, …),
+ * never raw Tailwind palette colours.
+ */
+:root {
+  color-scheme: light;
+  --canvas: #f6f6f9;
+  --surface: #ffffff;
+  --subtle: #eeeef3;
+  --line: #e2e2ea;
+  --ink: #17171f;
+  --ink-muted: #5d5d6e;
+  --ink-subtle: #9494a3;
+  --primary: #4f46e5;
+  --on-primary: #ffffff;
+  --primary-soft: #edebfd;
+  --primary-ink: #3b33c4;
+  --accent: #cc4b3f;
+  --on-accent: #ffffff;
+  --accent-soft: #fcece9;
+  --accent-ink: #a93a2f;
+  --scrim: rgba(15, 15, 20, 0.45);
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: #0f0f14;
+  --surface: #17171e;
+  --subtle: #1f1f28;
+  --line: #2a2a35;
+  --ink: #e8e8ee;
+  --ink-muted: #a3a3b2;
+  --ink-subtle: #6e6e7e;
+  --primary: #8f8af7;
+  --on-primary: #111027;
+  --primary-soft: #24234a;
+  --primary-ink: #b4b0fa;
+  --accent: #f08c7f;
+  --on-accent: #2a0f0b;
+  --accent-soft: #3a2220;
+  --accent-ink: #f5a99f;
+  --scrim: rgba(0, 0, 0, 0.6);
+}
+
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-*: initial; /* remove Tailwind's default palette so only our three colours can be used */
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-ink: var(--primary-ink);
+
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+
+  --color-scrim: var(--scrim);
+}
+
+html,
+body {
+  @apply bg-canvas text-ink antialiased;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-primary;
+}
+
+::selection {
+  @apply bg-primary-soft text-primary-ink;
+}
+
+/* ---------- Protected viewer ---------- */
+.protected {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+.protected canvas {
+  pointer-events: none;
+}
+/* Paper stays white (it's the document), but is dimmed in dark mode so it doesn't glare. */
+.dark .protected canvas {
+  filter: brightness(0.86) contrast(1.05);
+}
+
+/* Never print protected content (class is added while a viewer is mounted) */
+@media print {
+  body.viewer-open * {
+    visibility: hidden !important;
+  }
+  body.viewer-open::after {
+    content: "Printing is disabled on CramBay.";
+    visibility: visible;
+    position: fixed;
+    top: 40%;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 24px;
+  }
+}

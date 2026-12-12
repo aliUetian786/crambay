@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "CramBay",
+    "slug": "crambay",
+    "scheme": "crambay",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "app.crambay.mobile",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "CramBay needs access to your photos to upload payment screenshots and a profile picture."
+      }
+    },
+    "android": {
+      "package": "app.crambay.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#4f46e5"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "CramBay needs access to your photos to upload payment screenshots and a profile picture."
+        }
+      ],
+      "expo-font"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
