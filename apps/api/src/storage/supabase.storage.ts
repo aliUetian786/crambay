@@ -10,25 +10,29 @@ export class SupabaseStorageService extends StorageService implements OnModuleIn
   private client!: SupabaseClient;
   private buckets!: Record<Bucket, string>;
 
-  onModuleInit() {
+  async onModuleInit() {
     const e = env();
     this.client = createClient(e.SUPABASE_URL!, e.SUPABASE_SERVICE_ROLE_KEY!, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     this.buckets = { notes: e.SUPABASE_BUCKET_NOTES, proofs: e.SUPABASE_BUCKET_PROOFS, avatars: e.SUPABASE_BUCKET_AVATARS };
-    void this.ensureBuckets();
+    // Awaited (not fire-and-forget): on serverless the instance is frozen after each response,
+    // which kills a pending background request and logs a spurious "fetch failed".
+    await this.ensureBuckets().catch((err: Error) => this.logger.warn(`Bucket check failed: ${err.message}`));
   }
 
   private async ensureBuckets() {
-    for (const name of Object.values(this.buckets)) {
-      const { data } = await this.client.storage.getBucket(name);
-      if (!data) {
-        const { error } = await this.client.storage.createBucket(name, { public: false });
-        if (error) this.logger.warn(`Could not create bucket ${name}: ${error.message}`);
-        else this.logger.log(`Created private bucket ${name}`);
-      } else if (data.public) {
-        this.logger.error(`Bucket "${name}" is PUBLIC. Make it private in Supabase — files must never be publicly accessible.`);
-      }
+    await Promise.all(Object.values(this.buckets).map((name) => this.ensureBucket(name)));
+  }
+
+  private async ensureBucket(name: string) {
+    const { data } = await this.client.storage.getBucket(name);
+    if (!data) {
+      const { error } = await this.client.storage.createBucket(name, { public: false });
+      if (error) this.logger.warn(`Could not create bucket ${name}: ${error.message}`);
+      else this.logger.log(`Created private bucket ${name}`);
+    } else if (data.public) {
+      this.logger.error(`Bucket "${name}" is PUBLIC. Make it private in Supabase — files must never be publicly accessible.`);
     }
   }
 

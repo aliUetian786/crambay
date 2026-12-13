@@ -1,10 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "cd ../.. && npm ci",
-  "buildCommand": "cd ../.. && npm run build:shared && npm run build -w @crambay/api",
+  "installCommand": "cd ../.. && npm ci --include=dev",
+  "buildCommand": "cd ../.. && npm run build:shared && npm run prisma:generate -w @crambay/api && npm run build -w @crambay/api",
   "outputDirectory": "public",
-  "regions": ["bom1"],
+  "regions": ["hnd1"],
   "functions": {
     "api/index.js": { "maxDuration": 60, "memory": 1024 }
   },
