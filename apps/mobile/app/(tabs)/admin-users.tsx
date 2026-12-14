@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { MAX_DEVICES, type AdminUserDto, type Paginated, type Role } from '@crambay/shared';
+import { MAX_DEVICES, type AdminUserDto, type Paginated, type Role } from '@nootloop/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert as RNAlert, Pressable, Text, View } from 'react-native';

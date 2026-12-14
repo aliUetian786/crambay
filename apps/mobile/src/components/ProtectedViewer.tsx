@@ -1,4 +1,4 @@
-import { formatRemaining, palette, type Palette, type ThemeName, type ViewerSessionDto } from '@crambay/shared';
+import { formatRemaining, palette, type Palette, type ThemeName, type ViewerSessionDto } from '@nootloop/shared';
 import { Ionicons } from '@expo/vector-icons';
 import * as ScreenCapture from 'expo-screen-capture';
 import { useEffect, useMemo, useState } from 'react';

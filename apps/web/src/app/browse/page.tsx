@@ -1,7 +1,7 @@
 'use client';
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { MAX_SEMESTER, type NoteCardDto, type Paginated } from '@crambay/shared';
+import { MAX_SEMESTER, type NoteCardDto, type Paginated } from '@nootloop/shared';
 import { Search, SearchX, SlidersHorizontal } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';

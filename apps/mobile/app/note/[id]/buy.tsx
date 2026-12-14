@@ -7,7 +7,7 @@ import {
   type NoteDetailDto,
   type PaymentInfoDto,
   type PurchaseDto,
-} from '@crambay/shared';
+} from '@nootloop/shared';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';

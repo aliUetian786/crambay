@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { formatRemaining, type AdminPurchaseDto, type Paginated } from '@crambay/shared';
+import { formatRemaining, type AdminPurchaseDto, type Paginated } from '@nootloop/shared';
 import { useState } from 'react';
 import { Alert as RNAlert, Text, View } from 'react-native';
 import { AdminScreen, Pager, Segments, SmallButton, useDebounced } from '../../src/components/admin';

@@ -1,6 +1,6 @@
 import { Global, Injectable, Module } from '@nestjs/common';
 import type { Prisma, Purchase } from '@prisma/client';
-import type { MyAccessDto } from '@crambay/shared';
+import type { MyAccessDto } from '@nootloop/shared';
 import { PrismaService } from '../prisma/prisma.service';
 
 /** Business rule 3: full access only between accessStart and accessEnd of an APPROVED purchase. */

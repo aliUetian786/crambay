@@ -1,6 +1,6 @@
 'use client';
 
-import { completeProfileSchema } from '@crambay/shared';
+import { completeProfileSchema } from '@nootloop/shared';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useState } from 'react';
 import { CatalogFields, CatalogValue } from '@/components/CatalogFields';

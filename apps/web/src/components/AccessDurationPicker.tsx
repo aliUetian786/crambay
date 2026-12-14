@@ -1,6 +1,6 @@
 'use client';
 
-import { ACCESS_DURATION_LABELS, AccessDuration, AccessGrantInput, MAX_CUSTOM_ACCESS_DAYS } from '@crambay/shared';
+import { ACCESS_DURATION_LABELS, AccessDuration, AccessGrantInput, MAX_CUSTOM_ACCESS_DAYS } from '@nootloop/shared';
 import clsx from 'clsx';
 import { Input } from './ui';
 

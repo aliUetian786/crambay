@@ -1,8 +1,8 @@
 {
-  "name": "@crambay/shared",
+  "name": "@nootloop/shared",
   "version": "0.1.0",
   "private": true,
-  "description": "Shared types, enums, constants and Zod validation schemas for CramBay",
+  "description": "Shared types, enums, constants and Zod validation schemas for NootLoop",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [

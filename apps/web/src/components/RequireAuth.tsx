@@ -1,6 +1,6 @@
 'use client';
 
-import type { Role } from '@crambay/shared';
+import type { Role } from '@nootloop/shared';
 import { usePathname, useRouter } from 'next/navigation';
 import { ReactNode, useEffect } from 'react';
 import { homeFor, useAuth } from '@/lib/auth';

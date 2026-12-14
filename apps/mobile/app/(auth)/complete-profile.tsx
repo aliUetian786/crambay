@@ -1,4 +1,4 @@
-import { completeProfileSchema } from '@crambay/shared';
+import { completeProfileSchema } from '@nootloop/shared';
 import { useState } from 'react';
 import { CatalogFields, CatalogValue } from '../../src/components/CatalogFields';
 import { RolePicker } from '../../src/components/RolePicker';

@@ -23,7 +23,7 @@ import {
   CreateNoteInput,
   updateNoteSchema,
   UpdateNoteInput,
-} from '@crambay/shared';
+} from '@nootloop/shared';
 import { ActivityService } from '../activity/activity.service';
 import type { AuthUser } from '../common/auth-user';
 import { CurrentUser, OptionalUser, Public, RequireVerified, Roles } from '../common/decorators';
@@ -74,7 +74,7 @@ export class ViewerController {
   async stream(@Param('token') token: string, @OptionalUser() user: AuthUser | undefined, @Res() res: Response) {
     const bytes = await this.notes.stream(token, user);
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', 'inline; filename="crambay-protected.pdf"');
+    res.setHeader('Content-Disposition', 'inline; filename="nootloop-protected.pdf"');
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');

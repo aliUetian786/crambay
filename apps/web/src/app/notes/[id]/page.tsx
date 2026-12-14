@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { formatPrice, formatRemaining, type NoteDetailDto, type PaymentInfoDto } from '@crambay/shared';
+import { formatPrice, formatRemaining, type NoteDetailDto, type PaymentInfoDto } from '@nootloop/shared';
 import { BookOpen, Clock, FileText, GraduationCap, Lock, User } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { CopyButton, OrderNumber, useOrder } from '@/components/OrderNumber';

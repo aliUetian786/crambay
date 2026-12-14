@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { AccessGrantInput, AdminPurchaseDto } from '@crambay/shared';
+import type { AccessGrantInput, AdminPurchaseDto } from '@nootloop/shared';
 import { useState } from 'react';
 import { api, errorMessage } from '../lib/api';
 import { DurationPicker, Sheet } from './admin';

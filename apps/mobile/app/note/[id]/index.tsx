@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { formatPrice, formatRemaining, type NoteDetailDto, type PaymentInfoDto } from '@crambay/shared';
+import { formatPrice, formatRemaining, type NoteDetailDto, type PaymentInfoDto } from '@nootloop/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Text, View } from 'react-native';
 import { Alert, Badge, Button, Card, Empty, H1, Loader, Muted, Screen } from '../../../src/components/ui';

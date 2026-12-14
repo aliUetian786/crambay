@@ -1,7 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { createNoteSchema, MAX_NOTE_FILE_MB } from '@crambay/shared';
+import { createNoteSchema, MAX_NOTE_FILE_MB } from '@nootloop/shared';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useState } from 'react';
 import { emptyNote, NoteForm, notePayload } from '@/components/NoteForm';
@@ -50,7 +50,7 @@ export default function UploadPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title="Upload notes" subtitle="Your PDF stays private. Buyers only ever see it inside CramBay's protected viewer." />
+      <PageHeader title="Upload notes" subtitle="Your PDF stays private. Buyers only ever see it inside NootLoop's protected viewer." />
       <Card>
         <form onSubmit={submit} className="space-y-5" noValidate>
           {!user?.emailVerified && <Alert tone="warning">Verify your email before uploading notes.</Alert>}

@@ -10,7 +10,7 @@ import {
   UpdateNoteInput,
   ViewerMode,
   ViewerSessionDto,
-} from '@crambay/shared';
+} from '@nootloop/shared';
 import { AccessService } from '../access/access.service';
 import { ActivityService } from '../activity/activity.service';
 import type { AuthUser } from '../common/auth-user';

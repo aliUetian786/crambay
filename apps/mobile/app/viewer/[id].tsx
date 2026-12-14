@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import type { ViewerSessionDto } from '@crambay/shared';
+import type { ViewerSessionDto } from '@nootloop/shared';
 import { useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 import { ProtectedViewer } from '../../src/components/ProtectedViewer';

@@ -13,7 +13,7 @@ import {
   registerSchema,
   RegisterInput,
   verifyEmailSchema,
-} from '@crambay/shared';
+} from '@nootloop/shared';
 import type { z } from 'zod';
 import type { AuthUser } from '../common/auth-user';
 import { AllowIncompleteProfile, CurrentUser, OptionalUser, Public } from '../common/decorators';
@@ -26,7 +26,7 @@ import { EmailPolicyService } from './email-policy.service';
 import { GoogleService } from './google.service';
 import { TokensService } from './tokens.service';
 
-const REFRESH_COOKIE = 'cb_refresh';
+const REFRESH_COOKIE = 'nl_refresh';
 const COOKIE_PATH = '/api/auth';
 
 /**

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { NotificationDto, Paginated } from '@crambay/shared';
+import type { NotificationDto, Paginated } from '@nootloop/shared';
 import clsx from 'clsx';
 import { Bell } from 'lucide-react';
 import Link from 'next/link';

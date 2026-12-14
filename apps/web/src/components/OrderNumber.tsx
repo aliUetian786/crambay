@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import type { PurchaseDto } from '@crambay/shared';
+import type { PurchaseDto } from '@nootloop/shared';
 import { Check, Copy, Hash } from 'lucide-react';
 import { useState } from 'react';
 import { api } from '@/lib/api';

@@ -1,7 +1,7 @@
 'use client';
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { formatRemaining, type AdminPurchaseDto, type Paginated } from '@crambay/shared';
+import { formatRemaining, type AdminPurchaseDto, type Paginated } from '@nootloop/shared';
 import clsx from 'clsx';
 import { useState } from 'react';
 import { ApproveModal } from '@/components/ApproveModal';

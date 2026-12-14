@@ -1,4 +1,4 @@
-import { formatPrice, type NoteCardDto } from '@crambay/shared';
+import { formatPrice, type NoteCardDto } from '@nootloop/shared';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';

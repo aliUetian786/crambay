@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { formatPrice, type SellerNoteDto, type SellerStatsDto } from '@crambay/shared';
+import { formatPrice, type SellerNoteDto, type SellerStatsDto } from '@nootloop/shared';
 import { BarChart3, CheckCircle2, Clock, FileText, Lock, Upload, Wallet } from 'lucide-react';
 import { Alert, Badge, Button, Card, EmptyState, PageHeader, PageLoader, StatCard } from '@/components/ui';
 import { api } from '@/lib/api';

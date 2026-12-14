@@ -1,7 +1,7 @@
 'use client';
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { formatPrice, type AdminPurchaseDto, type Paginated, type PurchaseStatus } from '@crambay/shared';
+import { formatPrice, type AdminPurchaseDto, type Paginated, type PurchaseStatus } from '@nootloop/shared';
 import clsx from 'clsx';
 import { Check, ExternalLink, ImageIcon, X } from 'lucide-react';
 import Link from 'next/link';
@@ -24,7 +24,7 @@ const TAB_LABEL: Record<(typeof TABS)[number], string> = {
 /**
  * Review payments. Buyers confirm in the app (screenshot) or on WhatsApp quoting their order number:
  * search the order number, check the payment, then approve with an access duration (or reject).
- * Opened from a user's account as /admin/payments?buyerId=…, or from a notification as ?q=CB-XXXXXX.
+ * Opened from a user's account as /admin/payments?buyerId=…, or from a notification as ?q=NL-XXXXXX.
  */
 export default function AdminPaymentsPage() {
   return (
@@ -85,7 +85,7 @@ function Payments() {
             </button>
           ))}
         </div>
-        <Input placeholder="Order no. (CB-…), buyer, note or transaction ID" value={search} onChange={(e) => (setSearch(e.target.value), setPage(1))} className="sm:w-80" />
+        <Input placeholder="Order no. (NL-…), buyer, note or transaction ID" value={search} onChange={(e) => (setSearch(e.target.value), setPage(1))} className="sm:w-80" />
       </div>
 
       {list.isLoading ? (

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
-import type { UserDto } from '@crambay/shared';
+import type { UserDto } from '@nootloop/shared';
 import { isProfileComplete } from '../common/auth.guard';
 import { StorageService } from '../storage/storage.service';
 

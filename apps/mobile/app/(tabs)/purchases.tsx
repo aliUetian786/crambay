@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { formatPrice, formatRemaining, type PurchaseDto } from '@crambay/shared';
+import { formatPrice, formatRemaining, type PurchaseDto } from '@nootloop/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';

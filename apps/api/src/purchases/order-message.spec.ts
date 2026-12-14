@@ -1,8 +1,8 @@
-import { ORDER_CODE_PATTERN, paymentConfirmationMessage, updateSettingsSchema, whatsappLink } from '@crambay/shared';
+import { ORDER_CODE_PATTERN, paymentConfirmationMessage, updateSettingsSchema, whatsappLink } from '@nootloop/shared';
 
 describe('WhatsApp payment confirmation', () => {
   const msg = paymentConfirmationMessage({
-    orderCode: 'CB-7K3P9Q',
+    orderCode: 'NL-7K3P9Q',
     noteTitle: 'OS Notes',
     amount: 1500,
     buyerName: 'Ali',
@@ -12,7 +12,7 @@ describe('WhatsApp payment confirmation', () => {
   });
 
   it('carries the order number, note, price and account', () => {
-    expect(msg).toContain('Order no: CB-7K3P9Q');
+    expect(msg).toContain('Order no: NL-7K3P9Q');
     expect(msg).toContain('Note: OS Notes');
     expect(msg).toContain('Amount: PKR 1,500');
     expect(msg).toContain('Account email: ali@example.com');
@@ -32,7 +32,8 @@ describe('WhatsApp payment confirmation', () => {
   });
 
   it('order numbers are easy to read out (no 0/O/1/I)', () => {
-    expect(ORDER_CODE_PATTERN.test('CB-7K3P9Q')).toBe(true);
-    expect(ORDER_CODE_PATTERN.test('CB-0O1I23')).toBe(false);
+    expect(ORDER_CODE_PATTERN.test('NL-7K3P9Q')).toBe(true);
+    expect(ORDER_CODE_PATTERN.test('NL-0O1I23')).toBe(false);
+    expect(ORDER_CODE_PATTERN.test('CB-7K3P9Q')).toBe(true); // orders from before the rename
   });
 });

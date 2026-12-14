@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import type { FeaturedSubjectDto } from '@crambay/shared';
+import type { FeaturedSubjectDto } from '@nootloop/shared';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()

@@ -1,8 +1,8 @@
 {
-  "name": "@crambay/web",
+  "name": "@nootloop/web",
   "version": "0.1.0",
   "private": true,
-  "description": "CramBay web app (buyers, sellers and admin panel)",
+  "description": "NootLoop web app (buyers, sellers and admin panel)",
   "scripts": {
     "dev": "next dev --turbopack -p 3000",
     "dev:webpack": "next dev -p 3000",
@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@crambay/shared": "0.1.0",
+    "@nootloop/shared": "0.1.0",
     "@tanstack/react-query": "^5.66.0",
     "clsx": "^2.1.1",
     "lucide-react": "^0.475.0",

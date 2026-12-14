@@ -1,20 +1,20 @@
 {
   "expo": {
-    "name": "CramBay",
-    "slug": "crambay",
-    "scheme": "crambay",
+    "name": "NootLoop",
+    "slug": "nootloop",
+    "scheme": "nootloop",
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "app.crambay.mobile",
+      "bundleIdentifier": "app.nootloop.mobile",
       "supportsTablet": true,
       "infoPlist": {
-        "NSPhotoLibraryUsageDescription": "CramBay needs access to your photos to upload payment screenshots and a profile picture."
+        "NSPhotoLibraryUsageDescription": "NootLoop needs access to your photos to upload payment screenshots and a profile picture."
       }
     },
     "android": {
-      "package": "app.crambay.mobile",
+      "package": "app.nootloop.mobile",
       "adaptiveIcon": {
         "backgroundColor": "#4f46e5"
       }
@@ -26,7 +26,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "CramBay needs access to your photos to upload payment screenshots and a profile picture."
+          "photosPermission": "NootLoop needs access to your photos to upload payment screenshots and a profile picture."
         }
       ],
       "expo-font"

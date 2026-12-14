@@ -1,4 +1,4 @@
-import { toneOf, type ThemePreference } from '@crambay/shared';
+import { toneOf, type ThemePreference } from '@nootloop/shared';
 import { ReactNode } from 'react';
 import {
   ActivityIndicator,

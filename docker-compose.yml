@@ -3,13 +3,13 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: crambay
-      POSTGRES_PASSWORD: crambay
-      POSTGRES_DB: crambay
+      POSTGRES_USER: nootloop
+      POSTGRES_PASSWORD: nootloop
+      POSTGRES_DB: nootloop
     ports:
       - "5432:5432"
     volumes:
-      - crambay_pg:/var/lib/postgresql/data
+      - nootloop_pg:/var/lib/postgresql/data
 
 volumes:
-  crambay_pg:
+  nootloop_pg:

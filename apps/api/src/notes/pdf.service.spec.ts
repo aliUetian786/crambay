@@ -1,5 +1,5 @@
 import { PDFDocument } from 'pdf-lib';
-import { computeAccessEnd } from '@crambay/shared';
+import { computeAccessEnd } from '@nootloop/shared';
 import { PdfService } from './pdf.service';
 
 async function makePdf(pages: number) {
@@ -10,7 +10,7 @@ async function makePdf(pages: number) {
 
 describe('PdfService', () => {
   const svc = new PdfService();
-  const watermark = { name: 'Bilal Junior', email: 'buyer@crambay.app', date: '2026-12-10 10:00 UTC' };
+  const watermark = { name: 'Bilal Junior', email: 'buyer@nootloop.app', date: '2026-12-10 10:00 UTC' };
 
   it('counts pages and rejects non-PDF data', async () => {
     await expect(svc.inspect(await makePdf(5))).resolves.toEqual({ pageCount: 5 });

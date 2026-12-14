@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { createNoteSchema, MAX_NOTE_FILE_MB } from '@crambay/shared';
+import { createNoteSchema, MAX_NOTE_FILE_MB } from '@nootloop/shared';
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import { router } from 'expo-router';
@@ -57,7 +57,7 @@ export default function Upload() {
   return (
     <Screen>
       <H1>Upload notes</H1>
-      <Muted>Your PDF stays private. Buyers only see it inside CramBay&apos;s protected viewer.</Muted>
+      <Muted>Your PDF stays private. Buyers only see it inside NootLoop&apos;s protected viewer.</Muted>
       {!user?.emailVerified && <Alert tone="warning">Verify your email before uploading notes.</Alert>}
       {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
       <Pressable

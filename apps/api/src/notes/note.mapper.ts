@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client';
-import type { AdminNoteDto, NoteCardDto, SellerNoteDto } from '@crambay/shared';
+import type { AdminNoteDto, NoteCardDto, SellerNoteDto } from '@nootloop/shared';
 
 export const noteInclude = {
   university: { select: { id: true, name: true } },

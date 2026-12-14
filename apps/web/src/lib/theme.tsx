@@ -1,9 +1,9 @@
 'use client';
 
-import type { ThemeName, ThemePreference } from '@crambay/shared';
+import type { ThemeName, ThemePreference } from '@nootloop/shared';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 
-const KEY = 'cb-theme';
+const KEY = 'nl-theme';
 
 /**
  * Runs before React hydrates (inlined in <head>) so the right theme is painted on the first frame —

@@ -1,7 +1,7 @@
 'use client';
 
-import type { ViewerSessionDto } from '@crambay/shared';
-import { formatRemaining, palette } from '@crambay/shared';
+import type { ViewerSessionDto } from '@nootloop/shared';
+import { formatRemaining, palette } from '@nootloop/shared';
 import { EyeOff, Lock, ZoomIn, ZoomOut } from 'lucide-react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { useCallback, useEffect, useRef, useState } from 'react';

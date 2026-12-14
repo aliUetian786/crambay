@@ -1,4 +1,4 @@
-// CramBay database schema
+// NootLoop database schema
 // Docs: https://pris.ly/d/prisma-schema
 
 generator client {
@@ -254,7 +254,7 @@ model Note {
 
 model Purchase {
   id                  String          @id @default(cuid())
-  /// order number shown to the buyer and quoted in WhatsApp confirmations, e.g. CB-7K3P9Q
+  /// order number shown to the buyer and quoted in WhatsApp confirmations, e.g. NL-7K3P9Q
   orderCode           String          @unique
   buyerId             String
   noteId              String

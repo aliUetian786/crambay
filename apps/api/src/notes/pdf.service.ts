@@ -77,7 +77,7 @@ export class PdfService {
     const small = await doc.embedFont(StandardFonts.Helvetica);
     const { name, email, date } = opts.watermark;
     const line = ascii(`${name} | ${email} | ${date}`);
-    const footer = ascii(`Licensed to ${name} (${email}) on ${date} - CramBay. Sharing is prohibited.`);
+    const footer = ascii(`Licensed to ${name} (${email}) on ${date} - NootLoop. Sharing is prohibited.`);
 
     for (const page of doc.getPages()) {
       const { width, height } = page.getSize();
@@ -102,9 +102,9 @@ export class PdfService {
       page.drawText(footer, { x: 16, y: 10, size: 7, font: small, color: rgb(0.4, 0.4, 0.4), opacity: 0.8 });
     }
 
-    doc.setTitle('CramBay protected document');
-    doc.setProducer('CramBay');
-    doc.setCreator('CramBay');
+    doc.setTitle('NootLoop protected document');
+    doc.setProducer('NootLoop');
+    doc.setCreator('NootLoop');
     return doc.save({ useObjectStreams: true });
   }
 }

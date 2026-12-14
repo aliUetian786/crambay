@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { adminUpdateNoteSchema, formatPrice, MAX_PREVIEW_PAGES, type AdminNoteDto } from '@crambay/shared';
+import { adminUpdateNoteSchema, formatPrice, MAX_PREVIEW_PAGES, type AdminNoteDto } from '@nootloop/shared';
 import { ArrowLeft, Check, Trash2, X } from 'lucide-react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';

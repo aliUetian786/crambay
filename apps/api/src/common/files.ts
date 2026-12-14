@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { MAX_IMAGE_FILE_MB, MAX_NOTE_FILE_MB } from '@crambay/shared';
+import { MAX_IMAGE_FILE_MB, MAX_NOTE_FILE_MB } from '@nootloop/shared';
 
 export const NOTE_UPLOAD_LIMIT = MAX_NOTE_FILE_MB * 1024 * 1024;
 export const IMAGE_UPLOAD_LIMIT = MAX_IMAGE_FILE_MB * 1024 * 1024;

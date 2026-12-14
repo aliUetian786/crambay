@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import type { DepartmentDto, FeaturedSubjectDto, SubjectDto, UniversityDto } from '@crambay/shared';
+import type { DepartmentDto, FeaturedSubjectDto, SubjectDto, UniversityDto } from '@nootloop/shared';
 import type { ZodTypeAny, z } from 'zod';
 import { api, ApiError } from './api';
 

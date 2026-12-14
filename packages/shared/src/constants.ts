@@ -1,4 +1,4 @@
-export const APP_NAME = 'CramBay';
+export const APP_NAME = 'NootLoop';
 
 /** Currency used for display. Prices are stored as whole units (e.g. rupees) in integers. */
 export const CURRENCY = 'PKR';
@@ -110,9 +110,11 @@ export const NEW_DEVICE_COOLDOWN_HOURS = 24;
 // Orders & WhatsApp confirmation
 // ---------------------------------------------------------------------------
 
-/** Order numbers look like CB-7K3P9Q (no 0/O/1/I so they are easy to read out). */
+/** Order numbers look like NL-7K3P9Q (no 0/O/1/I so they are easy to read out). */
 export const ORDER_CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-export const ORDER_CODE_PATTERN = /^CB-[2-9A-HJ-NP-Z]{6}$/;
+/** Prefix of new order numbers. Orders made before the NootLoop rename start with CB- and stay valid. */
+export const ORDER_CODE_PREFIX = 'NL-';
+export const ORDER_CODE_PATTERN = /^(NL|CB)-[2-9A-HJ-NP-Z]{6}$/;
 
 /** Keep digits only: "+92 300-1234567" -> "923001234567" (the format wa.me expects). */
 export const normalizeWhatsapp = (n: string) => n.replace(/\D/g, '');

@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { formatPrice, type AdminNoteDto, type NoteStatus, type Paginated } from '@crambay/shared';
+import { formatPrice, type AdminNoteDto, type NoteStatus, type Paginated } from '@nootloop/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';

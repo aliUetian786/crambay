@@ -1,9 +1,9 @@
-import { palette, type Palette, type ThemeName, type ThemePreference, type Tone } from '@crambay/shared';
+import { palette, type Palette, type ThemeName, type ThemePreference, type Tone } from '@nootloop/shared';
 import * as SecureStore from 'expo-secure-store';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useColorScheme } from 'react-native';
 
-const KEY = 'crambay.theme';
+const KEY = 'nootloop.theme';
 
 interface ThemeState {
   /** The active palette — the ONLY place components may get colours from (three-colour rule). */

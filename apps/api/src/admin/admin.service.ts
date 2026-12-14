@@ -9,7 +9,7 @@ import {
   adminListUsersSchema,
   MAX_PREVIEW_PAGES,
   RejectInput,
-} from '@crambay/shared';
+} from '@nootloop/shared';
 import type { z } from 'zod';
 import { activeAccessWhere } from '../access/access.service';
 import { ActivityService } from '../activity/activity.service';
@@ -182,7 +182,7 @@ export class AdminService {
     await this.prisma.$transaction([
       this.prisma.user.update({
         where: { id },
-        data: { deletedAt: new Date(), isBlocked: true, email: `deleted+${id}@crambay.invalid`, googleId: null, passwordHash: null },
+        data: { deletedAt: new Date(), isBlocked: true, email: `deleted+${id}@nootloop.invalid`, googleId: null, passwordHash: null },
       }),
       this.prisma.note.updateMany({ where: { sellerId: id, deletedAt: null }, data: { deletedAt: new Date() } }),
       this.prisma.refreshToken.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() } }),

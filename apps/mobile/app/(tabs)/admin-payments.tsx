@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { formatPrice, type AdminPurchaseDto, type Paginated, type PurchaseStatus } from '@crambay/shared';
+import { formatPrice, type AdminPurchaseDto, type Paginated, type PurchaseStatus } from '@nootloop/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Text, View } from 'react-native';
@@ -21,7 +21,7 @@ const TABS: { id: Tab; label: string }[] = [
 
 /**
  * Review payments: find the buyer's order number, check the payment, then approve with an access
- * duration (or reject). Opened with ?q=CB-XXXXXX from a notification or ?buyerId=… from a user.
+ * duration (or reject). Opened with ?q=NL-XXXXXX from a notification or ?buyerId=… from a user.
  */
 export default function AdminPayments() {
   const { c } = useTheme();
@@ -69,7 +69,7 @@ export default function AdminPayments() {
           <SmallButton title="Show everyone" onPress={() => router.setParams({ buyerId: '', q: '' })} />
         </Card>
       )}
-      <Input placeholder="Order no. (CB-…), buyer, note or transaction ID" value={search} onChangeText={(t) => (setSearch(t), setPage(1))} autoCapitalize="none" />
+      <Input placeholder="Order no. (NL-…), buyer, note or transaction ID" value={search} onChangeText={(t) => (setSearch(t), setPage(1))} autoCapitalize="none" />
       <Segments value={status} options={TABS} onChange={(t) => (setStatus(t), setPage(1))} />
 
       {list.isLoading ? (

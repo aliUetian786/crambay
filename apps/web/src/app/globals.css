@@ -4,7 +4,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * CramBay colour rule: three colours only — Neutral, Primary (indigo), Accent (coral) —
+ * NootLoop colour rule: three colours only — Neutral, Primary (indigo), Accent (coral) —
  * each with a light and a softened dark value. Values mirror packages/shared/src/theme.ts.
  * Components must only use these tokens (bg-surface, text-ink, bg-primary, text-accent, …),
  * never raw Tailwind palette colours.
@@ -114,7 +114,7 @@ body {
     visibility: hidden !important;
   }
   body.viewer-open::after {
-    content: "Printing is disabled on CramBay.";
+    content: "Printing is disabled on NootLoop.";
     visibility: visible;
     position: fixed;
     top: 40%;

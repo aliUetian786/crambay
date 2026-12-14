@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { MAX_PREVIEW_PAGES, updateSettingsSchema, type PaymentAccount, type SettingsDto } from '@crambay/shared';
+import { MAX_PREVIEW_PAGES, updateSettingsSchema, type PaymentAccount, type SettingsDto } from '@nootloop/shared';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { AdminScreen, SmallButton } from '../../src/components/admin';

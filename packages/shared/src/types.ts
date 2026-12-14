@@ -128,7 +128,7 @@ export interface ViewerSessionDto {
 
 export interface PurchaseDto {
   id: string;
-  /** Order number the buyer quotes when paying / confirming on WhatsApp, e.g. CB-7K3P9Q. */
+  /** Order number the buyer quotes when paying / confirming on WhatsApp, e.g. NL-7K3P9Q. */
   orderCode: string;
   amount: number;
   status: PurchaseStatus;

@@ -1,5 +1,5 @@
 {
-  "name": "@crambay/mobile",
+  "name": "@nootloop/mobile",
   "version": "0.1.0",
   "private": true,
   "main": "expo-router/entry",
@@ -11,7 +11,7 @@
     "fix-deps": "expo install --fix"
   },
   "dependencies": {
-    "@crambay/shared": "file:../../packages/shared",
+    "@nootloop/shared": "file:../../packages/shared",
     "@expo/vector-icons": "^15.0.2",
     "@tanstack/react-query": "^5.66.0",
     "expo": "~58.1.3",

@@ -1,6 +1,6 @@
 'use client';
 
-import { registerSchema } from '@crambay/shared';
+import { registerSchema } from '@nootloop/shared';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { FormEvent, Suspense, useEffect, useState } from 'react';
@@ -60,7 +60,7 @@ function SignupForm() {
       </div>
       <Card className="p-7">
         <h1 className="text-2xl font-bold">Create your account</h1>
-        <p className="mt-1 text-sm text-ink-muted">Join CramBay to buy or sell study notes.</p>
+        <p className="mt-1 text-sm text-ink-muted">Join NootLoop to buy or sell study notes.</p>
 
         {googleEnabled && (
           <>

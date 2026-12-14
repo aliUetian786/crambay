@@ -1,6 +1,6 @@
 import { BadRequestException, Controller, Delete, ForbiddenException, Get, Global, HttpCode, Injectable, Module, NotFoundException, Param, UnauthorizedException } from '@nestjs/common';
 import type { Prisma, Role } from '@prisma/client';
-import { MAX_DEVICES, NEW_DEVICE_COOLDOWN_HOURS, type DevicesDto } from '@crambay/shared';
+import { MAX_DEVICES, NEW_DEVICE_COOLDOWN_HOURS, type DevicesDto } from '@nootloop/shared';
 import type { Request } from 'express';
 import type { AuthUser } from '../common/auth-user';
 import { AllowIncompleteProfile, CurrentUser } from '../common/decorators';
@@ -49,7 +49,7 @@ export function describeUserAgent(ua = ''): string {
           : /safari/i.test(ua)
             ? 'Safari'
             : /okhttp|expo|reactnative|cfnetwork/i.test(ua)
-              ? 'CramBay app'
+              ? 'NootLoop app'
               : 'Browser';
   return `${browser} on ${os}`;
 }

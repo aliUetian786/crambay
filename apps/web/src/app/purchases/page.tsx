@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { formatPrice, formatRemaining, type PurchaseDto } from '@crambay/shared';
+import { formatPrice, formatRemaining, type PurchaseDto } from '@nootloop/shared';
 import clsx from 'clsx';
 import { ShoppingBag } from 'lucide-react';
 import Link from 'next/link';

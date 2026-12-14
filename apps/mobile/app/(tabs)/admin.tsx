@@ -1,4 +1,4 @@
-import { formatPrice } from '@crambay/shared';
+import { formatPrice } from '@nootloop/shared';
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { AdminScreen, StatCard, useAdminStats } from '../../src/components/admin';
@@ -6,14 +6,14 @@ import { Alert, H2, Loader } from '../../src/components/ui';
 import { errorMessage } from '../../src/lib/api';
 import { useTheme } from '../../src/lib/theme';
 
-/** Admin dashboard: everything happening on CramBay at a glance. */
+/** Admin dashboard: everything happening on NootLoop at a glance. */
 export default function AdminDashboard() {
   const { tone } = useTheme();
   const q = useAdminStats();
   const s = q.data;
 
   return (
-    <AdminScreen title="Admin dashboard" subtitle="Everything happening on CramBay at a glance." refreshing={q.isRefetching} onRefresh={() => void q.refetch()}>
+    <AdminScreen title="Admin dashboard" subtitle="Everything happening on NootLoop at a glance." refreshing={q.isRefetching} onRefresh={() => void q.refetch()}>
       {q.isLoading ? (
         <Loader />
       ) : !s ? (

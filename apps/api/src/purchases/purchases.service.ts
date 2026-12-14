@@ -9,10 +9,11 @@ import {
   CreatePurchaseInput,
   formatPrice,
   ORDER_CODE_ALPHABET,
+  ORDER_CODE_PREFIX,
   PaymentInfoDto,
   PurchaseDto,
   RejectInput,
-} from '@crambay/shared';
+} from '@nootloop/shared';
 import { randomInt } from 'crypto';
 import type { z } from 'zod';
 import { activeAccessWhere, isActive } from '../access/access.service';
@@ -178,7 +179,7 @@ export class PurchasesService {
 
   private async newOrderCode(tx: Prisma.TransactionClient): Promise<string> {
     for (let i = 0; i < 10; i++) {
-      let code = 'CB-';
+      let code = ORDER_CODE_PREFIX;
       for (let j = 0; j < 6; j++) code += ORDER_CODE_ALPHABET[randomInt(ORDER_CODE_ALPHABET.length)];
       if (!(await tx.purchase.findUnique({ where: { orderCode: code }, select: { id: true } }))) return code;
     }

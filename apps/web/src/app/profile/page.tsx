@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { changePasswordSchema, MAX_IMAGE_FILE_MB, NEW_DEVICE_COOLDOWN_HOURS, updateProfileSchema, type DevicesDto, type UserDto } from '@crambay/shared';
+import { changePasswordSchema, MAX_IMAGE_FILE_MB, NEW_DEVICE_COOLDOWN_HOURS, updateProfileSchema, type DevicesDto, type UserDto } from '@nootloop/shared';
 import { Camera, Laptop } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { CatalogFields, CatalogValue } from '@/components/CatalogFields';

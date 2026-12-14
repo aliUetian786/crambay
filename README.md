@@ -1,4 +1,4 @@
-# CramBay
+# NootLoop
 
 Notes marketplace for students. Seniors upload and sell their study notes; juniors browse, preview and buy them; an admin controls payments, access and all content.
 
@@ -62,13 +62,13 @@ Key settings:
 
 **This dev machine (Windows) already has PostgreSQL 16 installed system-wide** as the Windows service
 `postgresql-16` (starts automatically on boot, port 5432, superuser `postgres` / `postgres`), with the
-`crambay` user and database created and migrated. Nothing to do here: just run the API.
+`nootloop` user and database created and migrated. Nothing to do here: just run the API.
 
 On a new machine, either install PostgreSQL 16 natively and create the user/database once:
 
 ```powershell
 winget install --id PostgreSQL.PostgreSQL.16 --exact
-& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -h localhost -c "CREATE ROLE crambay WITH LOGIN PASSWORD 'crambay' CREATEDB;" -c "CREATE DATABASE crambay OWNER crambay;"
+& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -h localhost -c "CREATE ROLE nootloop WITH LOGIN PASSWORD 'nootloop' CREATEDB;" -c "CREATE DATABASE nootloop OWNER nootloop;"
 ```
 
 or use Docker (`npm run db:up`). Both match the default `DATABASE_URL`. Then:
@@ -82,9 +82,9 @@ Seeded accounts:
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | `admin@crambay.app` (`SEED_ADMIN_EMAIL`) | `Admin12345` (`SEED_ADMIN_PASSWORD`) |
-| Demo seller | `seller@crambay.app` | `Demo12345` |
-| Demo buyer | `buyer@crambay.app` | `Demo12345` |
+| Admin | `admin@nootloop.app` (`SEED_ADMIN_EMAIL`) | `Admin12345` (`SEED_ADMIN_PASSWORD`) |
+| Demo seller | `seller@nootloop.app` | `Demo12345` |
+| Demo buyer | `buyer@nootloop.app` | `Demo12345` |
 
 Demo users and 3 sample notes are only created outside production (or with `SEED_DEMO=true`).
 
@@ -123,7 +123,7 @@ Only three colours (Neutral, Primary indigo, Accent coral), each with a light an
 5. Mobile blocks screenshots and screen recording on the reader (`FLAG_SECURE` on Android, secure layer on iOS), detects iOS screenshots, and hides content in the app switcher.
 
 ### Payments (manual, admin-approved, order numbers)
-1. When a buyer opens a note they get an **order number** (`CB-7K3P9Q`), shown with the price and the admin's accounts (JazzCash / Easypaisa / bank). It stays the same until the order is approved or rejected.
+1. When a buyer opens a note they get an **order number** (`NL-7K3P9Q`), shown with the price and the admin's accounts (JazzCash / Easypaisa / bank). It stays the same until the order is approved or rejected.
 2. The buyer pays outside the app, then confirms **in the app** (transaction ID + screenshot) **or on WhatsApp**: the button opens WhatsApp with the order number, note, price, name and account email already written; the buyer attaches the screenshot and sends. The WhatsApp number is set in **Admin → Settings** (empty = option hidden).
 3. The admin opens **Admin → Payments**, searches the order number (or opens the buyer from **Users → N orders**), checks the payment and approves with a duration. Orders the buyer never confirmed in the app are under **Awaiting payment** and can be approved too.
 
@@ -156,7 +156,7 @@ All routes are prefixed with `/api`.
 
 ## Deployment notes
 
-- **API**: any Node host (Render, Railway, Fly, a VPS). Set `NODE_ENV=production`, `STORAGE_DRIVER=supabase`, `COOKIE_SECURE=true`, run `npm run build -w @crambay/api` and `npm run prisma:deploy -w @crambay/api`, then `node apps/api/dist/main.js`. Put it behind HTTPS.
-- **Web**: Vercel or any Node host (`npm run build -w @crambay/web`). Set `NEXT_PUBLIC_API_URL`. Serve web and API from the same parent domain (e.g. `crambay.app` and `api.crambay.app`) so the refresh cookie stays first-party.
+- **API**: any Node host (Render, Railway, Fly, a VPS). Set `NODE_ENV=production`, `STORAGE_DRIVER=supabase`, `COOKIE_SECURE=true`, run `npm run build -w @nootloop/api` and `npm run prisma:deploy -w @nootloop/api`, then `node apps/api/dist/main.js`. Put it behind HTTPS.
+- **Web**: Vercel or any Node host (`npm run build -w @nootloop/web`). Set `NEXT_PUBLIC_API_URL`. Serve web and API from the same parent domain (e.g. `nootloop.app` and `api.nootloop.app`) so the refresh cookie stays first-party.
 - **Mobile**: `eas build` for Android/iOS. Set the `EXPO_PUBLIC_*` variables in EAS.
 - **Database**: Supabase Postgres or any managed PostgreSQL. Run migrations on each deploy.
