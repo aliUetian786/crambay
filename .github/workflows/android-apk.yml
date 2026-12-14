@@ -76,3 +76,8 @@ jobs:
           else
             gh release create apk-latest NoteLoop.apk --title "NoteLoop Android APK" --notes "$NOTES" --target "$GITHUB_SHA"
           fi
+          # Remove APKs left over from earlier app names (CramBay.apk, NootLoop.apk, ...): only NoteLoop.apk stays.
+          gh release view apk-latest --json assets --jq '.assets[].name' | { grep -vx 'NoteLoop.apk' || true; } | while read -r old; do
+            echo "Deleting old asset $old"
+            gh release delete-asset apk-latest "$old" --yes
+          done
