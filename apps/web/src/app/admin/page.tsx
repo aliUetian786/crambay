@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { formatPrice, type AdminStatsDto } from '@nootloop/shared';
+import { formatPrice, type AdminStatsDto } from '@noteloop/shared';
 import { Ban, CheckCircle2, Clock, CreditCard, FileText, GraduationCap, KeyRound, ShoppingBag, TrendingUp, Users, Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { PageHeader, PageLoader, StatCard } from '@/components/ui';
@@ -14,7 +14,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Admin dashboard" subtitle="Everything happening on NootLoop at a glance." />
+      <PageHeader title="Admin dashboard" subtitle="Everything happening on NoteLoop at a glance." />
 
       {(s.pendingPayments > 0 || s.pendingNotes > 0) && (
         <div className="grid gap-3 sm:grid-cols-2">

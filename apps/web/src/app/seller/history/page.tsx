@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import type { ActivityDto } from '@nootloop/shared';
+import type { ActivityDto } from '@noteloop/shared';
 import { History } from 'lucide-react';
 import { EmptyState, formatDate, PageHeader, PageLoader } from '@/components/ui';
 import { api } from '@/lib/api';

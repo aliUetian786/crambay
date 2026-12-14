@@ -1,9 +1,9 @@
-import { palette, type Palette, type ThemeName, type ThemePreference, type Tone } from '@nootloop/shared';
+import { palette, type Palette, type ThemeName, type ThemePreference, type Tone } from '@noteloop/shared';
 import * as SecureStore from 'expo-secure-store';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useColorScheme } from 'react-native';
 
-const KEY = 'nootloop.theme';
+const KEY = 'noteloop.theme';
 
 interface ThemeState {
   /** The active palette — the ONLY place components may get colours from (three-colour rule). */

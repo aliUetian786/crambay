@@ -7,7 +7,7 @@ import {
   SettingKey,
   SettingsDto,
   UpdateSettingsInput,
-} from '@nootloop/shared';
+} from '@noteloop/shared';
 import { PrismaService } from '../prisma/prisma.service';
 
 const DEFAULTS: SettingsDto = {

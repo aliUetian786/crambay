@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import type { PurchaseDto } from '@nootloop/shared';
+import type { PurchaseDto } from '@noteloop/shared';
 import { Text, View } from 'react-native';
 import { Muted } from '../components/ui';
 import { api } from './api';

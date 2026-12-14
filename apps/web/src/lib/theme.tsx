@@ -1,6 +1,6 @@
 'use client';
 
-import type { ThemeName, ThemePreference } from '@nootloop/shared';
+import type { ThemeName, ThemePreference } from '@noteloop/shared';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 
 const KEY = 'nl-theme';

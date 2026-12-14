@@ -1,5 +1,5 @@
 /**
- * NootLoop colour system — THE RULE:
+ * NoteLoop colour system — THE RULE:
  *   1. Only three colours exist: Neutral (ink/paper), Primary (indigo) and Accent (coral).
  *   2. Every colour has a light and a dark value. Dark values are softened (lower saturation,
  *      no pure white/black) so nothing glares; light values keep text at WCAG AA contrast.

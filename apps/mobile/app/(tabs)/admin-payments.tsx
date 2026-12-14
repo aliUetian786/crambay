@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { formatPrice, type AdminPurchaseDto, type Paginated, type PurchaseStatus } from '@nootloop/shared';
+import { formatPrice, type AdminPurchaseDto, type Paginated, type PurchaseStatus } from '@noteloop/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Text, View } from 'react-native';

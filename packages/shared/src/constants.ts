@@ -1,4 +1,4 @@
-export const APP_NAME = 'NootLoop';
+export const APP_NAME = 'NoteLoop';
 
 /** Currency used for display. Prices are stored as whole units (e.g. rupees) in integers. */
 export const CURRENCY = 'PKR';
@@ -118,7 +118,7 @@ export const NEW_DEVICE_COOLDOWN_HOURS = 24;
 
 /** Order numbers look like NL-7K3P9Q (no 0/O/1/I so they are easy to read out). */
 export const ORDER_CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-/** Prefix of new order numbers. Orders made before the NootLoop rename start with CB- and stay valid. */
+/** Prefix of new order numbers. Orders made before the NoteLoop rename start with CB- and stay valid. */
 export const ORDER_CODE_PREFIX = 'NL-';
 export const ORDER_CODE_PATTERN = /^(NL|CB)-[2-9A-HJ-NP-Z]{6}$/;
 

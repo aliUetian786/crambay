@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Global, HttpCode, Module, Patch, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { changePasswordSchema, updateProfileSchema, UpdateProfileInput } from '@nootloop/shared';
+import { changePasswordSchema, updateProfileSchema, UpdateProfileInput } from '@noteloop/shared';
 import type { z } from 'zod';
 import type { AuthUser } from '../common/auth-user';
 import { AllowIncompleteProfile, CurrentUser } from '../common/decorators';

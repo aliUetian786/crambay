@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { formatPrice, type SellerNoteDto } from '@nootloop/shared';
+import { formatPrice, type SellerNoteDto } from '@noteloop/shared';
 import { FileText, Pencil, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -81,7 +81,7 @@ export default function MyNotesPage() {
         }
       >
         <p className="text-sm text-ink-muted">
-          &quot;{toDelete?.title}&quot; will be removed from NootLoop. Buyers who already have access can keep reading until their access ends.
+          &quot;{toDelete?.title}&quot; will be removed from NoteLoop. Buyers who already have access can keep reading until their access ends.
         </p>
         {del.error && <Alert>{errorMessage(del.error)}</Alert>}
       </Modal>

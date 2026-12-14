@@ -2,7 +2,7 @@
  * Seed: one admin, sample universities/departments/subjects, default settings.
  * With SEED_DEMO=true (default in development) also a demo seller, demo buyer and sample notes.
  *
- *   npm run seed -w @nootloop/api
+ *   npm run seed -w @noteloop/api
  */
 import { existsSync, mkdirSync, writeFileSync } from 'fs';
 import * as path from 'path';
@@ -136,14 +136,14 @@ async function main() {
   console.log(`✓ Catalog: ${Object.keys(CATALOG).length} universities`);
 
   // ---- admin
-  const adminEmail = (process.env.SEED_ADMIN_EMAIL || 'admin@nootloop.app').toLowerCase();
+  const adminEmail = (process.env.SEED_ADMIN_EMAIL || 'admin@noteloop.app').toLowerCase();
   const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'Admin12345';
   await prisma.user.upsert({
     where: { email: adminEmail },
     update: { role: 'ADMIN', isBlocked: false, deletedAt: null },
     create: {
       email: adminEmail,
-      name: process.env.SEED_ADMIN_NAME || 'NootLoop Admin',
+      name: process.env.SEED_ADMIN_NAME || 'NoteLoop Admin',
       passwordHash: await bcrypt.hash(adminPassword, 12),
       role: 'ADMIN',
       emailVerified: true,
@@ -154,9 +154,9 @@ async function main() {
   // ---- settings
   const defaults: Record<string, unknown> = {
     paymentAccounts: [
-      { id: 'jazzcash', method: 'JazzCash', accountTitle: 'NootLoop', accountNumber: '0300-0000000' },
-      { id: 'easypaisa', method: 'Easypaisa', accountTitle: 'NootLoop', accountNumber: '0345-0000000' },
-      { id: 'bank', method: 'Bank Transfer', accountTitle: 'NootLoop Pvt Ltd', accountNumber: 'PK00MEZN0000000000000000', bankName: 'Meezan Bank' },
+      { id: 'jazzcash', method: 'JazzCash', accountTitle: 'NoteLoop', accountNumber: '0300-0000000' },
+      { id: 'easypaisa', method: 'Easypaisa', accountTitle: 'NoteLoop', accountNumber: '0345-0000000' },
+      { id: 'bank', method: 'Bank Transfer', accountTitle: 'NoteLoop Pvt Ltd', accountNumber: 'PK00MEZN0000000000000000', bankName: 'Meezan Bank' },
     ],
     paymentInstructions:
       'Send the exact amount to one of the accounts below and note your order number. Then upload the payment screenshot here, or send it to us on WhatsApp with your order number. An admin will verify it, usually within a few hours.',
@@ -179,18 +179,18 @@ async function main() {
   const pw = await bcrypt.hash('Demo12345', 12);
 
   const seller = await prisma.user.upsert({
-    where: { email: 'seller@nootloop.app' },
+    where: { email: 'seller@noteloop.app' },
     update: {},
     create: {
-      email: 'seller@nootloop.app', name: 'Sara Senior', passwordHash: pw, role: 'SELLER', emailVerified: true, canViewSalesStats: true,
+      email: 'seller@noteloop.app', name: 'Sara Senior', passwordHash: pw, role: 'SELLER', emailVerified: true, canViewSalesStats: true,
       universityId: nust.id, departmentId: cs.id, subjects: { create: csSubjects.slice(0, 3).map((s) => ({ subjectId: s.id })) },
     },
   });
   await prisma.user.upsert({
-    where: { email: 'buyer@nootloop.app' },
+    where: { email: 'buyer@noteloop.app' },
     update: {},
     create: {
-      email: 'buyer@nootloop.app', name: 'Bilal Junior', passwordHash: pw, role: 'BUYER', emailVerified: true,
+      email: 'buyer@noteloop.app', name: 'Bilal Junior', passwordHash: pw, role: 'BUYER', emailVerified: true,
       universityId: nust.id, departmentId: cs.id, subjects: { create: csSubjects.slice(0, 2).map((s) => ({ subjectId: s.id })) },
     },
   });
@@ -217,7 +217,7 @@ async function main() {
       });
     }
   }
-  console.log('✓ Demo users: seller@nootloop.app / buyer@nootloop.app (password Demo12345) + sample notes');
+  console.log('✓ Demo users: seller@noteloop.app / buyer@noteloop.app (password Demo12345) + sample notes');
 }
 
 main()

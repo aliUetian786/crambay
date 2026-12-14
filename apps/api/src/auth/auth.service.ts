@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
-import type { AuthResponse, CompleteProfileInput, LoginInput, RegisterInput } from '@nootloop/shared';
+import type { AuthResponse, CompleteProfileInput, LoginInput, RegisterInput } from '@noteloop/shared';
 import { ActivityService } from '../activity/activity.service';
 import { CatalogService } from '../catalog/catalog.service';
 import { randomToken, sha256 } from '../common/crypto';
@@ -14,7 +14,7 @@ import { TokensService } from './tokens.service';
 
 const BCRYPT_ROUNDS = 12;
 // Used to keep login timing similar whether or not the email exists.
-const DUMMY_HASH = bcrypt.hashSync('nootloop-timing-dummy', BCRYPT_ROUNDS);
+const DUMMY_HASH = bcrypt.hashSync('noteloop-timing-dummy', BCRYPT_ROUNDS);
 const VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
 
 @Injectable()

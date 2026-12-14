@@ -2,6 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "cd ../.. && npm ci --include=dev",
-  "buildCommand": "cd ../.. && npm run build:shared && npm run build -w @nootloop/web",
+  "buildCommand": "cd ../.. && npm run build:shared && npm run build -w @noteloop/web",
   "regions": ["bom1"]
 }

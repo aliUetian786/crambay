@@ -1,4 +1,4 @@
-import type { ApiError as ApiErrorBody, AuthResponse } from '@nootloop/shared';
+import type { ApiError as ApiErrorBody, AuthResponse } from '@noteloop/shared';
 import * as Crypto from 'expo-crypto';
 import * as SecureStore from 'expo-secure-store';
 import Constants from 'expo-constants';
@@ -31,8 +31,8 @@ function resolveApiUrl(): string {
 export const API_URL = resolveApiUrl().replace(/\/$/, '');
 export const API_ORIGIN = API_URL.replace(/\/api$/, '');
 
-const REFRESH_KEY = 'nootloop.refreshToken';
-const DEVICE_KEY = 'nootloop.deviceId';
+const REFRESH_KEY = 'noteloop.refreshToken';
+const DEVICE_KEY = 'noteloop.deviceId';
 
 /**
  * Random id for this phone, kept in SecureStore. The API uses it for the device limit
@@ -50,7 +50,7 @@ export function getDeviceId(): Promise<string> {
   })();
   return deviceIdPromise;
 }
-const DEVICE_NAME = `NootLoop app on ${Platform.OS === 'ios' ? 'iPhone' : Platform.OS === 'android' ? 'Android' : Platform.OS}`;
+const DEVICE_NAME = `NoteLoop app on ${Platform.OS === 'ios' ? 'iPhone' : Platform.OS === 'android' ? 'Android' : Platform.OS}`;
 const deviceHeaders = async (): Promise<Record<string, string>> => ({ 'X-Device-Id': await getDeviceId(), 'X-Device-Name': DEVICE_NAME });
 
 /** Why the last session ended (e.g. signed out from another device), shown once on the login screen. */
@@ -156,7 +156,7 @@ export async function api<T = unknown>(path: string, opts: Opts = {}): Promise<T
     res = await doFetch();
     if (res.status === 401 && !opts.noRefresh && (await refreshSession())) res = await doFetch();
   } catch {
-    throw new ApiError(0, { message: "Can't reach NootLoop. Check your internet connection." });
+    throw new ApiError(0, { message: "Can't reach NoteLoop. Check your internet connection." });
   }
 
   if (res.status === 204) return undefined as T;

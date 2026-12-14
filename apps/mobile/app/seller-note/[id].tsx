@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { formatPrice, updateNoteSchema, type SellerNoteDto } from '@nootloop/shared';
+import { formatPrice, updateNoteSchema, type SellerNoteDto } from '@noteloop/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { emptyNoteValue, NoteFields, notePayload, NoteValue } from '../../src/components/NoteFields';

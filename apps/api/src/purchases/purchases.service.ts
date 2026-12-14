@@ -13,7 +13,7 @@ import {
   PaymentInfoDto,
   PurchaseDto,
   RejectInput,
-} from '@nootloop/shared';
+} from '@noteloop/shared';
 import { randomInt } from 'crypto';
 import type { z } from 'zod';
 import { activeAccessWhere, isActive } from '../access/access.service';

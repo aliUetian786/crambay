@@ -1,6 +1,6 @@
 'use client';
 
-import { toneOf, type Tone } from '@nootloop/shared';
+import { toneOf, type Tone } from '@noteloop/shared';
 import clsx from 'clsx';
 import { ChevronDown, Loader2, X } from 'lucide-react';
 import Link from 'next/link';

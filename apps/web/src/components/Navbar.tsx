@@ -17,7 +17,7 @@ export function Logo({ className, href = '/' }: { className?: string; href?: str
         <BookOpen className="size-4.5" />
       </span>
       <span className="text-lg">
-        Noot<span className="text-primary">Loop</span>
+        Note<span className="text-primary">Loop</span>
       </span>
     </Link>
   );

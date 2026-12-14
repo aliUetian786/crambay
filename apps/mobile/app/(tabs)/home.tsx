@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import type { NoteCardDto, Paginated } from '@nootloop/shared';
+import type { NoteCardDto, Paginated } from '@noteloop/shared';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -44,10 +44,10 @@ export default function Home() {
   const header = (
     <View style={{ gap: 14, paddingBottom: 8 }}>
       <View>
-        <Text style={{ color: c.primary, fontWeight: '800' }}>NootLoop</Text>
+        <Text style={{ color: c.primary, fontWeight: '800' }}>NoteLoop</Text>
         <H1>Find your notes</H1>
       </View>
-      {user?.role === 'ADMIN' && <Alert tone="info">The admin panel is available on the NootLoop website.</Alert>}
+      {user?.role === 'ADMIN' && <Alert tone="info">The admin panel is available on the NoteLoop website.</Alert>}
       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
         <View style={{ flex: 1 }}>
           <Input placeholder="Search by title or subject…" value={q} onChangeText={setQ} returnKeyType="search" />

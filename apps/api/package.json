@@ -1,8 +1,8 @@
 {
-  "name": "@nootloop/api",
+  "name": "@noteloop/api",
   "version": "0.1.0",
   "private": true,
-  "description": "NootLoop REST API (NestJS + Prisma) shared by the web and mobile apps",
+  "description": "NoteLoop REST API (NestJS + Prisma) shared by the web and mobile apps",
   "scripts": {
     "build": "nest build",
     "start": "node dist/main.js",
@@ -20,7 +20,7 @@
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
-    "@nootloop/shared": "0.1.0",
+    "@noteloop/shared": "0.1.0",
     "@nestjs/common": "^11.0.0",
     "@nestjs/config": "^4.0.0",
     "@nestjs/core": "^11.0.0",

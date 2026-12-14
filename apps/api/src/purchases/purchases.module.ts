@@ -2,7 +2,7 @@ import { Body, Controller, Get, Headers, HttpCode, Injectable, Logger, Module, P
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { SkipThrottle, Throttle } from '@nestjs/throttler';
-import { createOrderSchema, CreateOrderInput, createPurchaseSchema, CreatePurchaseInput } from '@nootloop/shared';
+import { createOrderSchema, CreateOrderInput, createPurchaseSchema, CreatePurchaseInput } from '@noteloop/shared';
 import type { AuthUser } from '../common/auth-user';
 import { CurrentUser, Public, RequireVerified, Roles } from '../common/decorators';
 import { env } from '../config/env';

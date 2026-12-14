@@ -13,7 +13,7 @@ import {
   UpdateNoteInput,
   ViewerMode,
   ViewerSessionDto,
-} from '@nootloop/shared';
+} from '@noteloop/shared';
 import { AccessService } from '../access/access.service';
 import { ActivityService } from '../activity/activity.service';
 import type { AuthUser } from '../common/auth-user';

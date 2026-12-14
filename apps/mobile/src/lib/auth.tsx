@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import type { AuthResponse, CompleteProfileInput, LoginInput, RegisterInput, UserDto } from '@nootloop/shared';
+import type { AuthResponse, CompleteProfileInput, LoginInput, RegisterInput, UserDto } from '@noteloop/shared';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api, getRefreshToken, onAuthChange, refreshSession, storeSession } from './api';
 

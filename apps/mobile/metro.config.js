@@ -9,11 +9,11 @@ const sharedEntry = path.resolve(monorepoRoot, 'packages/shared/src/index.ts');
 const config = getDefaultConfig(projectRoot);
 config.watchFolders = [path.resolve(monorepoRoot, 'packages/shared')];
 config.resolver.nodeModulesPaths = [path.resolve(projectRoot, 'node_modules'), path.resolve(monorepoRoot, 'node_modules')];
-// Bundle @nootloop/shared from its TypeScript source: npm installs the file: dependency as a Windows
+// Bundle @noteloop/shared from its TypeScript source: npm installs the file: dependency as a Windows
 // junction (which Metro does not follow), and packages/shared/dist is not built on EAS build servers.
 const defaultResolve = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) => {
-  if (moduleName === '@nootloop/shared') return { type: 'sourceFile', filePath: sharedEntry };
+  if (moduleName === '@noteloop/shared') return { type: 'sourceFile', filePath: sharedEntry };
   return (defaultResolve ?? context.resolveRequest)(context, moduleName, platform);
 };
 

@@ -1,8 +1,8 @@
 {
-  "name": "@nootloop/shared",
+  "name": "@noteloop/shared",
   "version": "0.1.0",
   "private": true,
-  "description": "Shared types, enums, constants and Zod validation schemas for NootLoop",
+  "description": "Shared types, enums, constants and Zod validation schemas for NoteLoop",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [

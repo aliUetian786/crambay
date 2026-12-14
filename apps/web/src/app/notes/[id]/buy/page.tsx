@@ -10,7 +10,7 @@ import {
   type NoteDetailDto,
   type PaymentInfoDto,
   type PurchaseDto,
-} from '@nootloop/shared';
+} from '@noteloop/shared';
 import clsx from 'clsx';
 import { CheckCircle2, ImageUp, MessageCircle } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';

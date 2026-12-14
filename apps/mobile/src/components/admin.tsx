@@ -1,6 +1,6 @@
-import { ACCESS_DURATION_LABELS, MAX_CUSTOM_ACCESS_DAYS, type AccessDuration, type AccessGrantInput } from '@nootloop/shared';
+import { ACCESS_DURATION_LABELS, MAX_CUSTOM_ACCESS_DAYS, type AccessDuration, type AccessGrantInput } from '@noteloop/shared';
 import { useQuery } from '@tanstack/react-query';
-import type { AdminStatsDto } from '@nootloop/shared';
+import type { AdminStatsDto } from '@noteloop/shared';
 import { ReactNode, useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

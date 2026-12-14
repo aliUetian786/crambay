@@ -1,4 +1,4 @@
-import { toneOf, type ThemePreference } from '@nootloop/shared';
+import { toneOf, type ThemePreference } from '@noteloop/shared';
 import { ReactNode } from 'react';
 import {
   ActivityIndicator,

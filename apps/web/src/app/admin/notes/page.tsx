@@ -1,7 +1,7 @@
 'use client';
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { formatPrice, type AdminNoteDto, type NoteStatus, type Paginated } from '@nootloop/shared';
+import { formatPrice, type AdminNoteDto, type NoteStatus, type Paginated } from '@noteloop/shared';
 import clsx from 'clsx';
 import { Check, Eye, X } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';

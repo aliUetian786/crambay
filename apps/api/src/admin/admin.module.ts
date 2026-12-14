@@ -17,7 +17,7 @@ import {
   RejectInput,
   updateSettingsSchema,
   UpdateSettingsInput,
-} from '@nootloop/shared';
+} from '@noteloop/shared';
 import type { z } from 'zod';
 import { AuthModule } from '../auth/auth.module';
 import type { AuthUser } from '../common/auth-user';

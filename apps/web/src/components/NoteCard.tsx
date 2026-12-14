@@ -1,4 +1,4 @@
-import { formatPrice, type NoteCardDto } from '@nootloop/shared';
+import { formatPrice, type NoteCardDto } from '@noteloop/shared';
 import clsx from 'clsx';
 import { FileText, Sparkles } from 'lucide-react';
 import Link from 'next/link';

@@ -1,6 +1,6 @@
 'use client';
 
-import { loginSchema } from '@nootloop/shared';
+import { loginSchema } from '@noteloop/shared';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { FormEvent, Suspense, useEffect, useState } from 'react';
@@ -57,7 +57,7 @@ function LoginForm() {
       </div>
       <Card className="p-7">
         <h1 className="text-2xl font-bold">Welcome back</h1>
-        <p className="mt-1 text-sm text-ink-muted">Log in to continue to NootLoop.</p>
+        <p className="mt-1 text-sm text-ink-muted">Log in to continue to NoteLoop.</p>
 
         {googleEnabled && (
           <>
@@ -83,7 +83,7 @@ function LoginForm() {
           </Button>
         </form>
         <p className="mt-6 text-center text-sm text-ink-muted">
-          New to NootLoop?{' '}
+          New to NoteLoop?{' '}
           <Link href="/signup" className="font-semibold text-primary">
             Create an account
           </Link>

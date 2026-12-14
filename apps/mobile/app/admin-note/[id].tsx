@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { adminUpdateNoteSchema, formatPrice, MAX_PREVIEW_PAGES, type AdminNoteDto } from '@nootloop/shared';
+import { adminUpdateNoteSchema, formatPrice, MAX_PREVIEW_PAGES, type AdminNoteDto } from '@noteloop/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert as RNAlert, ScrollView, Text, View } from 'react-native';

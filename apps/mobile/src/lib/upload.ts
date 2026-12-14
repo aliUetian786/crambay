@@ -1,4 +1,4 @@
-import type { CreateNoteInput, NoteUploadTargetDto, SellerNoteDto } from '@nootloop/shared';
+import type { CreateNoteInput, NoteUploadTargetDto, SellerNoteDto } from '@noteloop/shared';
 import { createUploadTask, FileSystemUploadType } from 'expo-file-system/legacy';
 import { api, filePart } from './api';
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import type { DepartmentDto, FeaturedSubjectDto, SubjectDto, UniversityDto } from '@nootloop/shared';
+import type { DepartmentDto, FeaturedSubjectDto, SubjectDto, UniversityDto } from '@noteloop/shared';
 import { api } from './api';
 
 const STALE = 5 * 60_000;

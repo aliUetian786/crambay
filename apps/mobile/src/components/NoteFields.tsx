@@ -1,4 +1,4 @@
-import { MAX_PREVIEW_PAGES, MAX_SEMESTER } from '@nootloop/shared';
+import { MAX_PREVIEW_PAGES, MAX_SEMESTER } from '@noteloop/shared';
 import { View } from 'react-native';
 import { useDepartments, useSubjects, useUniversities } from '../lib/queries';
 import type { FieldErrors } from '../lib/queries';

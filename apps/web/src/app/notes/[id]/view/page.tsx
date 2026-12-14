@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import type { NoteDetailDto } from '@nootloop/shared';
+import type { NoteDetailDto } from '@noteloop/shared';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';

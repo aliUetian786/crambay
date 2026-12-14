@@ -80,7 +80,7 @@ export class PdfService {
     const small = await doc.embedFont(StandardFonts.Helvetica);
     const { name, email, date } = opts.watermark;
     const line = ascii(`${name} | ${email} | ${date}`);
-    const footer = ascii(`Licensed to ${name} (${email}) on ${date} - NootLoop. Sharing is prohibited.`);
+    const footer = ascii(`Licensed to ${name} (${email}) on ${date} - NoteLoop. Sharing is prohibited.`);
 
     for (const page of doc.getPages()) {
       const { width, height } = page.getSize();
@@ -105,9 +105,9 @@ export class PdfService {
       page.drawText(footer, { x: 16, y: 10, size: 7, font: small, color: rgb(0.4, 0.4, 0.4), opacity: 0.8 });
     }
 
-    doc.setTitle('NootLoop protected document');
-    doc.setProducer('NootLoop');
-    doc.setCreator('NootLoop');
+    doc.setTitle('NoteLoop protected document');
+    doc.setProducer('NoteLoop');
+    doc.setCreator('NoteLoop');
     return doc.save({ useObjectStreams: true });
   }
 }

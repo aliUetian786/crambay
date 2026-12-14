@@ -1,5 +1,5 @@
 import { Controller, Get, Global, Module, Query } from '@nestjs/common';
-import { MAX_PREVIEW_PAGES } from '@nootloop/shared';
+import { MAX_PREVIEW_PAGES } from '@noteloop/shared';
 import { Public } from '../common/decorators';
 import { SettingsService } from '../settings/settings.service';
 import { CatalogService } from './catalog.service';

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { changePasswordSchema, EMAIL_VERIFICATION_REQUIRED, MAX_IMAGE_FILE_MB, NEW_DEVICE_COOLDOWN_HOURS, updateProfileSchema, type DevicesDto, type UserDto } from '@nootloop/shared';
+import { changePasswordSchema, EMAIL_VERIFICATION_REQUIRED, MAX_IMAGE_FILE_MB, NEW_DEVICE_COOLDOWN_HOURS, updateProfileSchema, type DevicesDto, type UserDto } from '@noteloop/shared';
 import { Camera, Laptop, LogOut } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useState } from 'react';

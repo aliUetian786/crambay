@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { formatPrice, type ActivityDto, type SellerNoteDto, type SellerStatsDto } from '@nootloop/shared';
+import { formatPrice, type ActivityDto, type SellerNoteDto, type SellerStatsDto } from '@noteloop/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert as RNAlert, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';

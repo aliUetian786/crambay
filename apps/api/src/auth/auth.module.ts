@@ -13,7 +13,7 @@ import {
   registerSchema,
   RegisterInput,
   verifyEmailSchema,
-} from '@nootloop/shared';
+} from '@noteloop/shared';
 import type { z } from 'zod';
 import type { AuthUser } from '../common/auth-user';
 import { AllowIncompleteProfile, CurrentUser, OptionalUser, Public } from '../common/decorators';

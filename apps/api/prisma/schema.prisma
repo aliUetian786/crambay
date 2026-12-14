@@ -1,4 +1,4 @@
-// NootLoop database schema
+// NoteLoop database schema
 // Docs: https://pris.ly/d/prisma-schema
 
 generator client {

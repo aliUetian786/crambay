@@ -1,6 +1,6 @@
 import { Global, Injectable, Logger, Module } from '@nestjs/common';
 import { Resend } from 'resend';
-import { APP_NAME } from '@nootloop/shared';
+import { APP_NAME } from '@noteloop/shared';
 import { env } from '../config/env';
 
 interface MailMessage {

@@ -3,7 +3,7 @@ import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import type { Role } from '@prisma/client';
 import type { Request } from 'express';
-import { EMAIL_VERIFICATION_REQUIRED } from '@nootloop/shared';
+import { EMAIL_VERIFICATION_REQUIRED } from '@noteloop/shared';
 import { env } from '../config/env';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AuthUser } from './auth-user';

@@ -13,7 +13,7 @@ async function bootstrap() {
   app.enableShutdownHooks();
 
   await app.listen(config.PORT, '0.0.0.0');
-  Logger.log(`NootLoop API running on ${config.API_PUBLIC_URL}/api`, 'Bootstrap');
+  Logger.log(`NoteLoop API running on ${config.API_PUBLIC_URL}/api`, 'Bootstrap');
 }
 
 void bootstrap();

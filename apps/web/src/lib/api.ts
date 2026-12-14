@@ -1,4 +1,4 @@
-import type { ApiError as ApiErrorBody, AuthResponse } from '@nootloop/shared';
+import type { ApiError as ApiErrorBody, AuthResponse } from '@noteloop/shared';
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
 

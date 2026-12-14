@@ -4,11 +4,11 @@
     "preview": {
       "distribution": "internal",
       "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_API_URL": "https://nootloop-api.vercel.app/api" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://noteloop-api.vercel.app/api" }
     },
     "production": {
       "android": { "buildType": "app-bundle" },
-      "env": { "EXPO_PUBLIC_API_URL": "https://nootloop-api.vercel.app/api" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://noteloop-api.vercel.app/api" }
     }
   }
 }

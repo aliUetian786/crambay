@@ -1,23 +1,23 @@
 {
-  "name": "nootloop",
+  "name": "noteloop",
   "private": true,
   "version": "0.1.0",
-  "description": "NootLoop — notes marketplace for students (web + mobile + shared API)",
+  "description": "NoteLoop — notes marketplace for students (web + mobile + shared API)",
   "workspaces": [
     "packages/shared",
     "apps/api",
     "apps/web"
   ],
   "scripts": {
-    "build:shared": "npm run build -w @nootloop/shared",
-    "dev:api": "npm run build:shared && npm run start:dev -w @nootloop/api",
-    "dev:web": "npm run build:shared && npm run dev -w @nootloop/web",
-    "build": "npm run build:shared && npm run build -w @nootloop/api && npm run build -w @nootloop/web",
+    "build:shared": "npm run build -w @noteloop/shared",
+    "dev:api": "npm run build:shared && npm run start:dev -w @noteloop/api",
+    "dev:web": "npm run build:shared && npm run dev -w @noteloop/web",
+    "build": "npm run build:shared && npm run build -w @noteloop/api && npm run build -w @noteloop/web",
     "db:up": "docker compose up -d db",
-    "db:migrate": "npm run prisma:migrate -w @nootloop/api",
-    "db:seed": "npm run seed -w @nootloop/api",
-    "typecheck": "npm run build:shared && npm run typecheck -w @nootloop/api && npm run typecheck -w @nootloop/web",
-    "test": "npm run build:shared && npm run test -w @nootloop/api"
+    "db:migrate": "npm run prisma:migrate -w @noteloop/api",
+    "db:seed": "npm run seed -w @noteloop/api",
+    "typecheck": "npm run build:shared && npm run typecheck -w @noteloop/api && npm run typecheck -w @noteloop/web",
+    "test": "npm run build:shared && npm run test -w @noteloop/api"
   },
   "engines": {
     "node": ">=20"

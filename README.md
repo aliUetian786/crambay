@@ -1,4 +1,4 @@
-# NootLoop
+# NoteLoop
 
 Notes marketplace for students. Seniors upload and sell their study notes; juniors browse, preview and buy them; an admin controls payments, access and all content.
 
@@ -62,13 +62,13 @@ Key settings:
 
 **This dev machine (Windows) already has PostgreSQL 16 installed system-wide** as the Windows service
 `postgresql-16` (starts automatically on boot, port 5432, superuser `postgres` / `postgres`), with the
-`nootloop` user and database created and migrated. Nothing to do here: just run the API.
+`noteloop` user and database created and migrated. Nothing to do here: just run the API.
 
 On a new machine, either install PostgreSQL 16 natively and create the user/database once:
 
 ```powershell
 winget install --id PostgreSQL.PostgreSQL.16 --exact
-& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -h localhost -c "CREATE ROLE nootloop WITH LOGIN PASSWORD 'nootloop' CREATEDB;" -c "CREATE DATABASE nootloop OWNER nootloop;"
+& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -h localhost -c "CREATE ROLE noteloop WITH LOGIN PASSWORD 'noteloop' CREATEDB;" -c "CREATE DATABASE noteloop OWNER noteloop;"
 ```
 
 or use Docker (`npm run db:up`). Both match the default `DATABASE_URL`. Then:
@@ -82,9 +82,9 @@ Seeded accounts:
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | `admin@nootloop.app` (`SEED_ADMIN_EMAIL`) | `Admin12345` (`SEED_ADMIN_PASSWORD`) |
-| Demo seller | `seller@nootloop.app` | `Demo12345` |
-| Demo buyer | `buyer@nootloop.app` | `Demo12345` |
+| Admin | `admin@noteloop.app` (`SEED_ADMIN_EMAIL`) | `Admin12345` (`SEED_ADMIN_PASSWORD`) |
+| Demo seller | `seller@noteloop.app` | `Demo12345` |
+| Demo buyer | `buyer@noteloop.app` | `Demo12345` |
 
 Demo users and 3 sample notes are only created outside production (or with `SEED_DEMO=true`).
 
@@ -156,7 +156,7 @@ All routes are prefixed with `/api`.
 
 ## Deployment notes
 
-- **API**: any Node host (Render, Railway, Fly, a VPS). Set `NODE_ENV=production`, `STORAGE_DRIVER=supabase`, `COOKIE_SECURE=true`, run `npm run build -w @nootloop/api` and `npm run prisma:deploy -w @nootloop/api`, then `node apps/api/dist/main.js`. Put it behind HTTPS.
-- **Web**: Vercel or any Node host (`npm run build -w @nootloop/web`). Set `NEXT_PUBLIC_API_URL`. Serve web and API from the same parent domain (e.g. `nootloop.app` and `api.nootloop.app`) so the refresh cookie stays first-party.
+- **API**: any Node host (Render, Railway, Fly, a VPS). Set `NODE_ENV=production`, `STORAGE_DRIVER=supabase`, `COOKIE_SECURE=true`, run `npm run build -w @noteloop/api` and `npm run prisma:deploy -w @noteloop/api`, then `node apps/api/dist/main.js`. Put it behind HTTPS.
+- **Web**: Vercel or any Node host (`npm run build -w @noteloop/web`). Set `NEXT_PUBLIC_API_URL`. Serve web and API from the same parent domain (e.g. `noteloop.app` and `api.noteloop.app`) so the refresh cookie stays first-party.
 - **Mobile**: `eas build` for Android/iOS. Set the `EXPO_PUBLIC_*` variables in EAS.
 - **Database**: Supabase Postgres or any managed PostgreSQL. Run migrations on each deploy.

@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { MAX_PREVIEW_PAGES, updateSettingsSchema, type PaymentAccount, type SettingsDto } from '@nootloop/shared';
+import { MAX_PREVIEW_PAGES, updateSettingsSchema, type PaymentAccount, type SettingsDto } from '@noteloop/shared';
 import { Plus, Trash2 } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
 import { Alert, Button, Card, Field, Input, PageHeader, PageLoader, Select, Textarea } from '@/components/ui';

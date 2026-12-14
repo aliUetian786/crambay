@@ -1,20 +1,20 @@
 {
   "expo": {
-    "name": "NootLoop",
-    "slug": "nootloop",
-    "scheme": "nootloop",
+    "name": "NoteLoop",
+    "slug": "noteloop",
+    "scheme": "noteloop",
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "app.nootloop.mobile",
+      "bundleIdentifier": "app.noteloop.mobile",
       "supportsTablet": true,
       "infoPlist": {
-        "NSPhotoLibraryUsageDescription": "NootLoop needs access to your photos to upload payment screenshots and a profile picture."
+        "NSPhotoLibraryUsageDescription": "NoteLoop needs access to your photos to upload payment screenshots and a profile picture."
       }
     },
     "android": {
-      "package": "app.nootloop.mobile",
+      "package": "app.noteloop.mobile",
       "adaptiveIcon": {
         "backgroundColor": "#4f46e5"
       }
@@ -26,7 +26,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "NootLoop needs access to your photos to upload payment screenshots and a profile picture."
+          "photosPermission": "NoteLoop needs access to your photos to upload payment screenshots and a profile picture."
         }
       ],
       "expo-font"

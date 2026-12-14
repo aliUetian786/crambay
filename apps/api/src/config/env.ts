@@ -41,7 +41,7 @@ const envSchema = z
     SUPABASE_BUCKET_AVATARS: z.string().default('avatars'),
 
     RESEND_API_KEY: z.string().optional(),
-    MAIL_FROM: z.string().default('NootLoop <no-reply@nootloop.app>'),
+    MAIL_FROM: z.string().default('NoteLoop <no-reply@noteloop.app>'),
   })
   .superRefine((env, ctx) => {
     if (env.STORAGE_DRIVER === 'supabase' && (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY)) {

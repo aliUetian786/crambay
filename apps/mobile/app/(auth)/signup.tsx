@@ -1,4 +1,4 @@
-import { registerSchema } from '@nootloop/shared';
+import { registerSchema } from '@noteloop/shared';
 import { Link } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
@@ -40,7 +40,7 @@ export default function Signup() {
   return (
     <Screen style={{ paddingTop: 40 }}>
       <H1>Create your account</H1>
-      <Muted>Join NootLoop to buy or sell study notes.</Muted>
+      <Muted>Join NoteLoop to buy or sell study notes.</Muted>
       {error && <Alert>{error}</Alert>}
       {googleConfigured && (
         <>

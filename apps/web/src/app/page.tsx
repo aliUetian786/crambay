@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import type { NoteCardDto } from '@nootloop/shared';
+import type { NoteCardDto } from '@noteloop/shared';
 import { ArrowRight, BadgeCheck, Eye, Search, ShieldCheck, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';

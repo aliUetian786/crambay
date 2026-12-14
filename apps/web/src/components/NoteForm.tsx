@@ -1,6 +1,6 @@
 'use client';
 
-import { MAX_NOTE_FILE_MB, MAX_SEMESTER } from '@nootloop/shared';
+import { MAX_NOTE_FILE_MB, MAX_SEMESTER } from '@noteloop/shared';
 import clsx from 'clsx';
 import { FileUp } from 'lucide-react';
 import { useState } from 'react';

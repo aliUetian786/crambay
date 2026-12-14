@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { formatPrice, updateNoteSchema, type SellerNoteDto } from '@nootloop/shared';
+import { formatPrice, updateNoteSchema, type SellerNoteDto } from '@noteloop/shared';
 import { useParams } from 'next/navigation';
 import { FormEvent, useEffect, useState } from 'react';
 import { emptyNote, NoteForm, NoteFormValue, notePayload } from '@/components/NoteForm';

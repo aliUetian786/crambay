@@ -1,4 +1,4 @@
-import { ORDER_CODE_PATTERN, paymentConfirmationMessage, updateSettingsSchema, whatsappLink } from '@nootloop/shared';
+import { ORDER_CODE_PATTERN, paymentConfirmationMessage, updateSettingsSchema, whatsappLink } from '@noteloop/shared';
 
 describe('WhatsApp payment confirmation', () => {
   const msg = paymentConfirmationMessage({

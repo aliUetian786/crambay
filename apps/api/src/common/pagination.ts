@@ -1,4 +1,4 @@
-import type { Paginated } from '@nootloop/shared';
+import type { Paginated } from '@noteloop/shared';
 
 export const paginate = (page: number, pageSize: number) => ({ skip: (page - 1) * pageSize, take: pageSize });
 

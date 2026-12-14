@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { NotificationType, Prisma } from '@prisma/client';
-import type { NotificationDto } from '@nootloop/shared';
+import type { NotificationDto } from '@noteloop/shared';
 import { env } from '../config/env';
 import { MailService } from '../mail/mail.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -34,7 +34,7 @@ export class NotificationsService {
           subject: input.title,
           heading: input.title,
           body: input.message,
-          cta: input.link ? { label: 'Open NootLoop', url: `${env().WEB_URL}${input.link}` } : undefined,
+          cta: input.link ? { label: 'Open NoteLoop', url: `${env().WEB_URL}${input.link}` } : undefined,
         });
       }
     }

@@ -1,7 +1,7 @@
 'use client';
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { MAX_DEVICES, type AdminUserDto, type Paginated, type Role } from '@nootloop/shared';
+import { MAX_DEVICES, type AdminUserDto, type Paginated, type Role } from '@noteloop/shared';
 import { Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';

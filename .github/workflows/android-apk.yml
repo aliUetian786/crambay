@@ -25,7 +25,7 @@ jobs:
     env:
       # Set the repository variable EXPO_PUBLIC_API_URL (Settings → Secrets and variables → Actions → Variables)
       # to point the app at another API.
-      EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL || 'https://nootloop-api.vercel.app/api' }}
+      EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL || 'https://noteloop-api.vercel.app/api' }}
       EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ vars.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID }}
       EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID: ${{ vars.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID }}
       EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: ${{ vars.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID }}
@@ -58,21 +58,21 @@ jobs:
         run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
 
       - name: Rename APK
-        run: cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk NootLoop.apk
+        run: cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk NoteLoop.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: NootLoop-apk
-          path: NootLoop.apk
+          name: NoteLoop-apk
+          path: NoteLoop.apk
 
       - name: Publish on the apk-latest release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          NOTES="Latest Android build of NootLoop (commit ${GITHUB_SHA::7}). API: ${EXPO_PUBLIC_API_URL}. Download NootLoop.apk and open it on your phone (allow installing from unknown sources)."
+          NOTES="Latest Android build of NoteLoop (commit ${GITHUB_SHA::7}). API: ${EXPO_PUBLIC_API_URL}. Download NoteLoop.apk and open it on your phone (allow installing from unknown sources)."
           if gh release view apk-latest >/dev/null 2>&1; then
-            gh release upload apk-latest NootLoop.apk --clobber
+            gh release upload apk-latest NoteLoop.apk --clobber
             gh release edit apk-latest --notes "$NOTES" --target "$GITHUB_SHA"
           else
-            gh release create apk-latest NootLoop.apk --title "NootLoop Android APK" --notes "$NOTES" --target "$GITHUB_SHA"
+            gh release create apk-latest NoteLoop.apk --title "NoteLoop Android APK" --notes "$NOTES" --target "$GITHUB_SHA"
           fi

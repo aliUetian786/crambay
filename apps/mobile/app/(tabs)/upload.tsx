@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { createNoteSchema, EMAIL_VERIFICATION_REQUIRED, MAX_NOTE_FILE_MB } from '@nootloop/shared';
+import { createNoteSchema, EMAIL_VERIFICATION_REQUIRED, MAX_NOTE_FILE_MB } from '@noteloop/shared';
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import { router } from 'expo-router';
@@ -58,7 +58,7 @@ export default function Upload() {
   return (
     <Screen>
       <H1>Upload notes</H1>
-      <Muted>Your PDF stays private. Buyers only see it inside NootLoop&apos;s protected viewer.</Muted>
+      <Muted>Your PDF stays private. Buyers only see it inside NoteLoop&apos;s protected viewer.</Muted>
       {EMAIL_VERIFICATION_REQUIRED && !user?.emailVerified && <Alert tone="warning">Verify your email before uploading notes.</Alert>}
       {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
       <Pressable

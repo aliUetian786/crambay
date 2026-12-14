@@ -1,7 +1,7 @@
 'use client';
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { formatPrice, type AdminPurchaseDto, type Paginated, type PurchaseStatus } from '@nootloop/shared';
+import { formatPrice, type AdminPurchaseDto, type Paginated, type PurchaseStatus } from '@noteloop/shared';
 import clsx from 'clsx';
 import { Check, ExternalLink, ImageIcon, X } from 'lucide-react';
 import Link from 'next/link';

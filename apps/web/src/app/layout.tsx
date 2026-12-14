@@ -1,4 +1,4 @@
-import { palette } from '@nootloop/shared';
+import { palette } from '@noteloop/shared';
 import type { Metadata, Viewport } from 'next';
 import { MobileTabBar } from '@/components/MobileTabBar';
 import { Navbar } from '@/components/Navbar';
@@ -8,7 +8,7 @@ import './globals.css';
 import { Providers } from './providers';
 
 export const metadata: Metadata = {
-  title: { default: 'NootLoop — Notes from seniors, for juniors', template: '%s · NootLoop' },
+  title: { default: 'NoteLoop — Notes from seniors, for juniors', template: '%s · NoteLoop' },
   description: 'Buy and sell quality study notes from senior students at your university. Preview before you buy.',
 };
 
@@ -38,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {/* Bottom padding on phones keeps content clear of the tab bar. */}
           <main className="mx-auto max-w-7xl px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 md:py-8">{children}</main>
           <footer className="hidden border-t border-line py-8 text-center text-sm text-ink-muted md:block">
-            © {new Date().getFullYear()} NootLoop · Notes from seniors, for juniors
+            © {new Date().getFullYear()} NoteLoop · Notes from seniors, for juniors
           </footer>
           <MobileTabBar />
         </Providers>

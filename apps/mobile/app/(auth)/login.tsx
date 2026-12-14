@@ -1,4 +1,4 @@
-import { loginSchema } from '@nootloop/shared';
+import { loginSchema } from '@noteloop/shared';
 import { Link } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
@@ -40,7 +40,7 @@ export default function Login() {
 
   return (
     <Screen style={{ paddingTop: 48 }}>
-      <Text style={{ fontSize: 22, fontWeight: '900', color: c.primary }}>NootLoop</Text>
+      <Text style={{ fontSize: 22, fontWeight: '900', color: c.primary }}>NoteLoop</Text>
       <H1>Welcome back</H1>
       <Muted>Log in to buy or sell notes.</Muted>
       {error && <Alert>{error}</Alert>}
@@ -58,7 +58,7 @@ export default function Login() {
       </Field>
       <Button title="Log in" onPress={submit} loading={busy} />
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 4 }}>
-        <Muted>New to NootLoop?</Muted>
+        <Muted>New to NoteLoop?</Muted>
         <Link href="/signup" style={{ color: c.primary, fontWeight: '700' }}>
           Create an account
         </Link>

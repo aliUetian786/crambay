@@ -1,4 +1,4 @@
-import type { CreateNoteInput, NoteUploadTargetDto, SellerNoteDto } from '@nootloop/shared';
+import type { CreateNoteInput, NoteUploadTargetDto, SellerNoteDto } from '@noteloop/shared';
 import { api, ApiError } from './api';
 
 /** Upload progress: 0–1 while the PDF is sent, then `null` while the server checks it. */

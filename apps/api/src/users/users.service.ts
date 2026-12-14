@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 import { randomUUID } from 'crypto';
-import type { UpdateProfileInput } from '@nootloop/shared';
+import type { UpdateProfileInput } from '@noteloop/shared';
 import { CatalogService } from '../catalog/catalog.service';
 import { assertImage } from '../common/files';
 import { PrismaService } from '../prisma/prisma.service';
