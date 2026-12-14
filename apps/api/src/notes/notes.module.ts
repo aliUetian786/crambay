@@ -19,6 +19,8 @@ import type { Response } from 'express';
 import {
   browseNotesSchema,
   BrowseNotesQuery,
+  createNoteFromUploadSchema,
+  CreateNoteFromUploadInput,
   createNoteSchema,
   CreateNoteInput,
   updateNoteSchema,
@@ -101,6 +103,23 @@ export class SellerController {
     return this.notes.mineOne(user.id, id);
   }
 
+  /** Step 1 of a direct upload: a one-time storage URL the app PUTs the PDF to (skips this function). */
+  @RequireVerified()
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Post('notes/upload-url')
+  uploadUrl(@CurrentUser() user: AuthUser) {
+    return this.notes.uploadTarget(user);
+  }
+
+  /** Step 2 of a direct upload: check the uploaded PDF and create the note. */
+  @RequireVerified()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('notes/from-upload')
+  createFromUpload(@CurrentUser() user: AuthUser, @Body(new ZodPipe(createNoteFromUploadSchema)) body: CreateNoteFromUploadInput) {
+    return this.notes.createFromUpload(user, body);
+  }
+
+  /** Upload through the API (multipart). Used with local storage; on Vercel bodies over 4.5 MB are refused. */
   @RequireVerified()
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('notes')

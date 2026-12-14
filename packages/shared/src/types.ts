@@ -102,6 +102,16 @@ export interface NoteDetailDto extends NoteCardDto {
 }
 
 /** Seller's own view of a note, includes prices and review info. */
+/**
+ * Where the app uploads a note PDF. `url` is a one-time signed storage URL: PUT the PDF bytes there
+ * (Content-Type: application/pdf), then POST /seller/notes/from-upload with `fileKey`. When `url` is null
+ * (local development storage) the app sends the PDF to POST /seller/notes as multipart instead.
+ */
+export interface NoteUploadTargetDto {
+  url: string | null;
+  fileKey: string | null;
+}
+
 export interface SellerNoteDto extends NoteCardDto {
   sellerPrice: number;
   adminPrice: number | null;

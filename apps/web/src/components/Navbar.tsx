@@ -2,10 +2,9 @@
 
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { Bell, BookOpen, LogOut, Menu, User, X } from 'lucide-react';
+import { Bell, BookOpen, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { ThemeToggle } from './ThemeToggle';
@@ -18,7 +17,7 @@ export function Logo({ className, href = '/' }: { className?: string; href?: str
         <BookOpen className="size-4.5" />
       </span>
       <span className="text-lg">
-        Cram<span className="text-primary">Bay</span>
+        Noot<span className="text-primary">Loop</span>
       </span>
     </Link>
   );
@@ -28,7 +27,6 @@ export function Navbar() {
   const { user, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
-  const [open, setOpen] = useState(false);
 
   const unread = useQuery({
     queryKey: ['notifications', 'unread'],
@@ -49,8 +47,8 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-line bg-surface/85 pt-[env(safe-area-inset-top)] backdrop-blur-lg">
+      <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-4 sm:px-6 md:h-16">
         <Logo href={isAdmin ? '/admin' : '/'} />
         <nav className="hidden flex-1 items-center gap-1 md:flex">
           {links.map((l) => (
@@ -69,11 +67,15 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <ThemeToggle />
           {user ? (
             <>
-              <Link href="/notifications" className="relative rounded-lg p-2 text-ink-muted hover:bg-subtle" aria-label="Notifications">
+              <Link
+                href="/notifications"
+                className={clsx('relative rounded-lg p-2 text-ink-muted hover:bg-subtle', user.role === 'BUYER' && 'hidden md:block')}
+                aria-label="Notifications"
+              >
                 <Bell className="size-5" />
                 {!!unread.data?.unread && (
                   <span className="absolute top-1 right-1 flex min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-on-accent">
@@ -81,7 +83,7 @@ export function Navbar() {
                   </span>
                 )}
               </Link>
-              <Link href="/profile" className="hidden items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-subtle sm:flex">
+              <Link href="/profile" className="hidden items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-subtle md:flex">
                 {user.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={user.avatarUrl} alt="" className="size-7 rounded-full object-cover" />
@@ -92,50 +94,25 @@ export function Navbar() {
                 )}
                 <span className="max-w-32 truncate text-sm font-medium">{user.name.split(' ')[0]}</span>
               </Link>
-              <button onClick={onLogout} className="hidden rounded-lg p-2 text-ink-muted hover:bg-subtle sm:block" aria-label="Log out" title="Log out">
+              <button onClick={onLogout} className="hidden rounded-lg p-2 text-ink-muted hover:bg-subtle md:block" aria-label="Log out" title="Log out">
                 <LogOut className="size-5" />
               </button>
             </>
           ) : (
-            <div className="hidden gap-2 sm:flex">
-              <Button variant="ghost" href="/login">
-                Log in
+            <div className="flex gap-2">
+              {/* Phones have "Log in" in the bottom tab bar. */}
+              <span className="hidden md:block">
+                <Button variant="ghost" href="/login">
+                  Log in
+                </Button>
+              </span>
+              <Button href="/signup" size="sm" className="md:h-10 md:px-4">
+                Sign up
               </Button>
-              <Button href="/signup">Sign up</Button>
             </div>
           )}
-          <button className="rounded-lg p-2 md:hidden" onClick={() => setOpen((o) => !o)} aria-label="Menu">
-            {open ? <X className="size-5" /> : <Menu className="size-5" />}
-          </button>
         </div>
       </div>
-
-      {open && (
-        <div className="border-t border-line bg-surface px-4 py-3 md:hidden" onClick={() => setOpen(false)}>
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-ink-muted hover:bg-subtle">
-              {l.label}
-            </Link>
-          ))}
-          {user ? (
-            <>
-              <Link href="/profile" className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-ink-muted hover:bg-subtle">
-                <User className="size-4" /> Profile
-              </Link>
-              <button onClick={onLogout} className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-accent-ink hover:bg-accent-soft">
-                <LogOut className="size-4" /> Log out
-              </button>
-            </>
-          ) : (
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              <Button variant="secondary" href="/login">
-                Log in
-              </Button>
-              <Button href="/signup">Sign up</Button>
-            </div>
-          )}
-        </div>
-      )}
     </header>
   );
 }

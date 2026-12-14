@@ -1,5 +1,6 @@
 'use client';
 
+import { EMAIL_VERIFICATION_REQUIRED } from '@nootloop/shared';
 import { MailWarning } from 'lucide-react';
 import { useState } from 'react';
 import { api, errorMessage } from '@/lib/api';
@@ -8,7 +9,8 @@ import { useAuth } from '@/lib/auth';
 export function VerifyBanner() {
   const { user } = useAuth();
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | string>('idle');
-  if (!user || user.emailVerified) return null;
+  // Verification is optional for now (no email sender yet), so don't nag about it.
+  if (!EMAIL_VERIFICATION_REQUIRED || !user || user.emailVerified) return null;
 
   const resend = async () => {
     setState('sending');

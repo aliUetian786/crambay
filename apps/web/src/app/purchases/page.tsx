@@ -71,7 +71,31 @@ function Purchases() {
           <EmptyState icon={<ShoppingBag className="size-10" />} title="No notes yet" text="Notes you buy will appear here." action={<Button href="/browse">Browse notes</Button>} />
         )
       ) : all.length ? (
-        <Card className="overflow-x-auto p-0">
+        <>
+        {/* Phones: one card per order instead of a wide table. */}
+        <div className="space-y-3 md:hidden">
+          {all.map((p) => (
+            <Card key={p.id} className="space-y-2">
+              <div className="flex items-start justify-between gap-3">
+                <Link href={`/notes/${p.note.id}`} className="line-clamp-2 font-semibold hover:text-primary">
+                  {p.note.title}
+                </Link>
+                <Badge tone={statusOf(p)}>{statusOf(p)}</Badge>
+              </div>
+              {p.rejectionReason && <p className="text-xs text-accent-ink">{p.rejectionReason}</p>}
+              <div className="flex items-end justify-between gap-3 text-sm">
+                <div className="min-w-0 text-xs text-ink-muted">
+                  <p className="font-mono">{p.orderCode}</p>
+                  <p className="truncate">
+                    {p.transactionId ?? (p.confirmChannel === 'WHATSAPP' ? 'via WhatsApp' : '—')} · {formatDate(p.submittedAt ?? p.createdAt)}
+                  </p>
+                </div>
+                <span className="shrink-0 text-base font-bold">{formatPrice(p.amount)}</span>
+              </div>
+            </Card>
+          ))}
+        </div>
+        <Card className="hidden overflow-x-auto p-0 md:block">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-line text-xs text-ink-muted uppercase">
               <tr>
@@ -105,6 +129,7 @@ function Purchases() {
             </tbody>
           </table>
         </Card>
+        </>
       ) : (
         <EmptyState title="No purchase history" />
       )}

@@ -77,12 +77,26 @@
   --color-scrim: var(--scrim);
 }
 
+html {
+  /* No grey flash on tap (phones), and no accidental text zoom on rotate. */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
 html,
 body {
   @apply bg-canvas text-ink antialiased;
   transition:
     background-color 0.2s ease,
     color 0.2s ease;
+}
+
+/* Horizontal swipe rows (home sections, subject chips) scroll without a visible bar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 :focus-visible {

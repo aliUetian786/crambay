@@ -4,7 +4,10 @@ import type { Note, Prisma, User } from '@prisma/client';
 import { randomUUID } from 'crypto';
 import {
   BrowseNotesQuery,
+  CreateNoteFromUploadInput,
   CreateNoteInput,
+  MAX_NOTE_FILE_MB,
+  NoteUploadTargetDto,
   NoteDetailDto,
   SellerStatsDto,
   UpdateNoteInput,
@@ -14,7 +17,7 @@ import {
 import { AccessService } from '../access/access.service';
 import { ActivityService } from '../activity/activity.service';
 import type { AuthUser } from '../common/auth-user';
-import { assertPdf } from '../common/files';
+import { assertPdf, NOTE_UPLOAD_LIMIT } from '../common/files';
 import { paged, paginate } from '../common/pagination';
 import { env } from '../config/env';
 import { PrismaService } from '../prisma/prisma.service';
@@ -128,18 +131,60 @@ export class NotesService {
 
   // ------------------------------------------------------------------ seller
 
+  /** Multipart upload through the API (local storage, or small files). */
   async create(seller: AuthUser, input: CreateNoteInput, file: Express.Multer.File | undefined) {
     assertPdf(file);
-    const { pageCount } = await this.pdf.inspect(file!.buffer);
-    if (pageCount < 2) throw new BadRequestException('Notes must have at least 2 pages so a preview can be shown');
-    const subject = await this.prisma.subject.findUnique({ where: { id: input.subjectId }, include: { department: true } });
-    if (!subject) throw new BadRequestException({ statusCode: 400, message: 'Subject not found', errors: { subjectId: ['Invalid subject'] } });
-
-    const previewPages = clampPreview(input.previewPages ?? (await this.settings.defaultPreviewPages()), pageCount);
-    const fileKey = `${seller.id}/${randomUUID()}.pdf`;
+    const fileKey = this.newNoteKey(seller.id);
+    // Check the PDF before storing it, so a bad file is never written.
+    const pageCount = await this.checkedPageCount(file!.buffer);
     await this.storage.put('notes', fileKey, file!.buffer, 'application/pdf');
+    return this.saveNote(seller, input, fileKey, file!.size, pageCount);
+  }
 
+  /** A one-time storage URL for a direct upload, or null url when the storage driver has none. */
+  async uploadTarget(seller: AuthUser): Promise<NoteUploadTargetDto> {
+    const fileKey = this.newNoteKey(seller.id);
+    const url = await this.storage.uploadUrl('notes', fileKey);
+    return url ? { url, fileKey } : { url: null, fileKey: null };
+  }
+
+  /** Finish a direct upload: the PDF is already in storage under a key this seller was given. */
+  async createFromUpload(seller: AuthUser, input: CreateNoteFromUploadInput) {
+    const { fileKey, ...fields } = input;
+    if (!new RegExp(`^${seller.id}/[0-9a-f-]{36}\\.pdf$`).test(fileKey)) throw new BadRequestException('Invalid upload');
+    const data = await this.storage.get('notes', fileKey).catch(() => {
+      throw new BadRequestException('The upload did not finish. Please try again.');
+    });
     try {
+      if (data.length > NOTE_UPLOAD_LIMIT) throw new BadRequestException(`PDF must be at most ${MAX_NOTE_FILE_MB} MB`);
+      if (data.subarray(0, 5).toString() !== '%PDF-') throw new BadRequestException('File must be a PDF');
+      const pageCount = await this.checkedPageCount(data);
+      return await this.saveNote(seller, fields, fileKey, data.length, pageCount);
+    } catch (e) {
+      await this.storage.remove('notes', fileKey).catch(() => undefined);
+      throw e;
+    }
+  }
+
+  private newNoteKey(sellerId: string) {
+    return `${sellerId}/${randomUUID()}.pdf`;
+  }
+
+  private async checkedPageCount(data: Buffer) {
+    const { pageCount } = await this.pdf.inspect(data);
+    if (pageCount < 2) throw new BadRequestException('Notes must have at least 2 pages so a preview can be shown');
+    return pageCount;
+  }
+
+  /** Create the note row for a PDF already in storage; removes the file again if that fails. */
+  private async saveNote(seller: AuthUser, input: CreateNoteInput, fileKey: string, fileSize: number, pageCount: number) {
+    try {
+      const [subject, defaultPreview] = await Promise.all([
+        this.prisma.subject.findUnique({ where: { id: input.subjectId }, include: { department: true } }),
+        input.previewPages === undefined ? this.settings.defaultPreviewPages() : Promise.resolve(input.previewPages),
+      ]);
+      if (!subject) throw new BadRequestException({ statusCode: 400, message: 'Subject not found', errors: { subjectId: ['Invalid subject'] } });
+      const previewPages = clampPreview(defaultPreview, pageCount);
       const note = await this.prisma.note.create({
         data: {
           sellerId: seller.id,
@@ -152,7 +197,7 @@ export class NotesService {
           sellerPrice: input.price,
           price: input.price,
           fileKey,
-          fileSize: file!.size,
+          fileSize,
           pageCount,
           previewPages,
         },

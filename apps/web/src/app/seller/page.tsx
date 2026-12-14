@@ -32,7 +32,7 @@ export default function SellerDashboard() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard label="Total notes" value={list.length} icon={<FileText className="size-5" />} />
         <StatCard label="Live" value={count('APPROVED')} icon={<CheckCircle2 className="size-5" />} tone="primary" />
         <StatCard label="Waiting for review" value={count('PENDING')} icon={<Clock className="size-5" />} tone="accent" />
@@ -57,7 +57,34 @@ export default function SellerDashboard() {
         ) : stats.error ? (
           <Alert>Could not load sales stats.</Alert>
         ) : stats.data?.notes.length ? (
-          <Card className="overflow-x-auto p-0">
+          <>
+          {/* Phones: compact list with the totals on top. */}
+          <Card className="divide-y divide-line p-0 md:hidden">
+            <div className="flex items-center justify-between px-4 py-3 text-sm font-semibold">
+              <span>
+                Total · {stats.data.totalSales} sale{stats.data.totalSales === 1 ? '' : 's'}
+              </span>
+              <span>{formatPrice(stats.data.totalRevenue)}</span>
+            </div>
+            {stats.data.notes.map((n) => (
+              <div key={n.id} className="flex items-center justify-between gap-3 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">{n.title}</p>
+                  <div className="mt-1 flex items-center gap-2 text-xs text-ink-muted">
+                    <Badge>{n.status}</Badge>
+                    <span>{formatPrice(n.price)}</span>
+                  </div>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="text-sm font-bold">{formatPrice(n.revenue)}</p>
+                  <p className="text-xs text-ink-muted">
+                    {n.salesCount} buyer{n.salesCount === 1 ? '' : 's'}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </Card>
+          <Card className="hidden overflow-x-auto p-0 md:block">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-line text-xs text-ink-muted uppercase">
                 <tr>
@@ -92,6 +119,7 @@ export default function SellerDashboard() {
               </tfoot>
             </table>
           </Card>
+          </>
         ) : (
           <EmptyState title="No sales yet" />
         )}

@@ -52,6 +52,12 @@ export class SupabaseStorageService extends StorageService implements OnModuleIn
     if (error) this.logger.warn(`Failed to delete ${bucket}/${key}: ${error.message}`);
   }
 
+  async uploadUrl(bucket: Bucket, key: string): Promise<string | null> {
+    const { data, error } = await this.client.storage.from(this.buckets[bucket]).createSignedUploadUrl(key);
+    if (error || !data) throw new InternalServerErrorException(`Could not start the upload: ${error?.message ?? 'unknown error'}`);
+    return data.signedUrl;
+  }
+
   async signedUrl(bucket: Bucket, key: string, expiresInSeconds: number): Promise<string> {
     if (bucket === 'notes') throw new Error('Note PDFs are never exposed via signed storage URLs');
     const { data, error } = await this.client.storage.from(this.buckets[bucket]).createSignedUrl(key, expiresInSeconds);

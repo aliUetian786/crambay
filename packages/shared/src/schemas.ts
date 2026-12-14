@@ -101,6 +101,10 @@ export const createNoteSchema = z.object({
 });
 export type CreateNoteInput = z.infer<typeof createNoteSchema>;
 
+/** Finish an upload made straight to storage with an upload URL from POST /seller/notes/upload-url. */
+export const createNoteFromUploadSchema = createNoteSchema.extend({ fileKey: z.string().min(1).max(200) });
+export type CreateNoteFromUploadInput = z.infer<typeof createNoteFromUploadSchema>;
+
 export const updateNoteSchema = createNoteSchema.partial();
 export type UpdateNoteInput = z.infer<typeof updateNoteSchema>;
 

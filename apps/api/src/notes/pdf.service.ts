@@ -1,5 +1,8 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { degrees, PDFDocument, rgb, StandardFonts } from 'pdf-lib';
+import { degrees, ParseSpeeds, PDFDocument, rgb, StandardFonts } from 'pdf-lib';
+
+// pdf-lib's default parse speed pauses every 100 objects (meant for browsers); on the server that only adds latency.
+const LOAD_OPTIONS = { updateMetadata: false, parseSpeed: ParseSpeeds.Fastest } as const;
 
 export interface Watermark {
   name: string;
@@ -44,7 +47,7 @@ export class PdfService {
   /** Validate an uploaded PDF and return its page count. Rejects encrypted/corrupt files. */
   async inspect(data: Buffer): Promise<{ pageCount: number }> {
     try {
-      const doc = await PDFDocument.load(data, { updateMetadata: false });
+      const doc = await PDFDocument.load(data, LOAD_OPTIONS);
       const pageCount = doc.getPageCount();
       if (pageCount < 1) throw new Error('empty');
       return { pageCount };
@@ -63,7 +66,7 @@ export class PdfService {
    * The watermark is baked into the PDF, so even an intercepted file is traceable.
    */
   async render(original: Buffer, opts: { pages?: number; watermark: Watermark }): Promise<Uint8Array> {
-    const src = await PDFDocument.load(original, { updateMetadata: false });
+    const src = await PDFDocument.load(original, LOAD_OPTIONS);
     let doc: PDFDocument;
     if (opts.pages && opts.pages < src.getPageCount()) {
       doc = await PDFDocument.create();

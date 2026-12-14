@@ -1,16 +1,17 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { createNoteSchema, MAX_NOTE_FILE_MB } from '@nootloop/shared';
+import { createNoteSchema, EMAIL_VERIFICATION_REQUIRED, MAX_NOTE_FILE_MB } from '@nootloop/shared';
 import { Ionicons } from '@expo/vector-icons';
 import * as DocumentPicker from 'expo-document-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { emptyNoteValue, NoteFields, notePayload } from '../../src/components/NoteFields';
 import { Alert, Button, H1, Muted, Screen } from '../../src/components/ui';
-import { api, errorMessage, filePart } from '../../src/lib/api';
+import { errorMessage } from '../../src/lib/api';
 import { useAuth } from '../../src/lib/auth';
 import { FieldErrors, serverErrors, validate } from '../../src/lib/queries';
 import { useTheme } from '../../src/lib/theme';
+import { uploadNote } from '../../src/lib/upload';
 
 export default function Upload() {
   const { c } = useTheme();
@@ -21,6 +22,8 @@ export default function Upload() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [msg, setMsg] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  // 0–1 while the PDF uploads, null while the server checks it
+  const [progress, setProgress] = useState<number | null>(null);
 
   const pick = async () => {
     const r = await DocumentPicker.getDocumentAsync({ type: 'application/pdf', copyToCacheDirectory: true });
@@ -35,13 +38,11 @@ export default function Upload() {
     setErrors(errs);
     if (!v.data || Object.keys(errs).length) return setMsg({ tone: 'error', text: errs.file ?? 'Please fix the highlighted fields' });
 
-    const fd = new FormData();
-    for (const [k, val] of Object.entries(v.data)) if (val !== undefined) fd.append(k, String(val));
-    fd.append('file', filePart(file!.uri, file!.name || 'notes.pdf', 'application/pdf'));
     setBusy(true);
+    setProgress(0);
     setMsg(null);
     try {
-      await api('/seller/notes', { method: 'POST', body: fd });
+      await uploadNote(v.data, file!, setProgress);
       await qc.invalidateQueries({ queryKey: ['seller'] });
       setValue(emptyNoteValue({ universityId: value.universityId, departmentId: value.departmentId }));
       setFile(null);
@@ -58,7 +59,7 @@ export default function Upload() {
     <Screen>
       <H1>Upload notes</H1>
       <Muted>Your PDF stays private. Buyers only see it inside NootLoop&apos;s protected viewer.</Muted>
-      {!user?.emailVerified && <Alert tone="warning">Verify your email before uploading notes.</Alert>}
+      {EMAIL_VERIFICATION_REQUIRED && !user?.emailVerified && <Alert tone="warning">Verify your email before uploading notes.</Alert>}
       {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
       <Pressable
         onPress={pick}
@@ -80,7 +81,15 @@ export default function Upload() {
       </Pressable>
       <NoteFields value={value} onChange={setValue} errors={errors} />
       <Alert tone="info">An admin reviews every upload. Your note goes live once approved.</Alert>
-      <Button title={busy ? 'Uploading…' : 'Upload for review'} onPress={submit} loading={busy} />
+      {busy && (
+        <View style={{ gap: 6 }}>
+          <View style={{ height: 8, borderRadius: 4, backgroundColor: c.subtle, overflow: 'hidden' }}>
+            <View style={{ height: 8, borderRadius: 4, backgroundColor: c.primary, width: `${progress === null ? 100 : Math.max(2, progress * 100)}%` }} />
+          </View>
+          <Muted>{progress === null ? 'Checking your PDF…' : `Uploading… ${Math.round(progress * 100)}%`}</Muted>
+        </View>
+      )}
+      <Button title="Upload for review" onPress={submit} loading={busy} />
     </Screen>
   );
 }

@@ -35,9 +35,9 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export function Button({ variant = 'primary', size = 'md', loading, className, children, disabled, href, ...rest }: ButtonProps) {
   const cls = clsx(
-    'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition disabled:cursor-not-allowed disabled:opacity-60',
+    'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60',
     size === 'sm' && 'h-8 px-3 text-sm',
-    size === 'md' && 'h-10 px-4 text-sm',
+    size === 'md' && 'h-11 px-4 text-sm sm:h-10',
     size === 'lg' && 'h-12 px-6 text-base',
     variants[variant],
     className,
@@ -73,7 +73,8 @@ export function Field({ label, error, hint, children, required }: { label: strin
 }
 
 const inputCls =
-  'w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-subtle transition focus:border-primary focus:ring-4 focus:ring-primary/10 focus:outline-none disabled:bg-subtle';
+  // text-base on phones: iOS Safari zooms into fields with text under 16px.
+  'w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-base text-ink sm:text-sm placeholder:text-ink-subtle transition focus:border-primary focus:ring-4 focus:ring-primary/10 focus:outline-none disabled:bg-subtle';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...rest }, ref) {
   return <input ref={ref} className={clsx(inputCls, className)} {...rest} />;
@@ -113,14 +114,14 @@ export function Toggle({ checked, onChange, disabled, label }: { checked: boolea
 // ---------------------------------------------------------------- Layout bits
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={clsx('rounded-2xl border border-line bg-surface p-5 shadow-sm', className)}>{children}</div>;
+  return <div className={clsx('rounded-2xl border border-line bg-surface p-4 shadow-sm sm:p-5', className)}>{children}</div>;
 }
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{title}</h1>
+        <h1 className="text-[1.6rem] leading-tight font-bold tracking-tight text-ink sm:text-3xl">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-ink-muted">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -188,7 +189,14 @@ export function Modal({ open, onClose, title, children, footer }: { open: boolea
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-scrim p-0 backdrop-blur-sm sm:items-center sm:p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={title} className="max-h-[90vh] w-full overflow-y-auto rounded-t-2xl bg-surface shadow-xl sm:max-w-lg sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="max-h-[88vh] w-full overflow-y-auto rounded-t-3xl bg-surface pb-[env(safe-area-inset-bottom)] shadow-xl sm:max-w-lg sm:rounded-2xl sm:pb-0"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-line sm:hidden" aria-hidden />
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <h2 className="text-lg font-semibold">{title}</h2>
           <button onClick={onClose} className="rounded-lg p-1 text-ink-muted hover:bg-subtle" aria-label="Close">
@@ -196,7 +204,7 @@ export function Modal({ open, onClose, title, children, footer }: { open: boolea
           </button>
         </div>
         <div className="space-y-4 px-5 py-4">{children}</div>
-        {footer && <div className="flex justify-end gap-2 border-t border-line px-5 py-4">{footer}</div>}
+        {footer && <div className="flex justify-end gap-2 border-t border-line px-5 py-4 [&>*]:flex-1 sm:[&>*]:flex-none">{footer}</div>}
       </div>
     </div>
   );
@@ -227,11 +235,11 @@ export function StatCard({ label, value, icon, tone = 'primary' }: { label: stri
     neutral: 'bg-subtle text-ink-muted',
   };
   return (
-    <Card className="flex items-center gap-4">
-      {icon && <div className={clsx('rounded-xl p-3', tones[tone])}>{icon}</div>}
-      <div>
-        <p className="text-sm text-ink-muted">{label}</p>
-        <p className="text-2xl font-bold tracking-tight">{value}</p>
+    <Card className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-4">
+      {icon && <div className={clsx('shrink-0 rounded-xl p-2.5 sm:p-3', tones[tone])}>{icon}</div>}
+      <div className="min-w-0">
+        <p className="truncate text-xs text-ink-muted sm:text-sm">{label}</p>
+        <p className="truncate text-xl font-bold tracking-tight sm:text-2xl">{value}</p>
       </div>
     </Card>
   );

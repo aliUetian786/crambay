@@ -3,6 +3,7 @@ import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import type { Role } from '@prisma/client';
 import type { Request } from 'express';
+import { EMAIL_VERIFICATION_REQUIRED } from '@nootloop/shared';
 import { env } from '../config/env';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AuthUser } from './auth-user';
@@ -56,7 +57,7 @@ export class AuthGuard implements CanActivate {
     }
 
     const requireVerified = this.reflector.getAllAndOverride<boolean>(REQUIRE_VERIFIED_KEY, targets);
-    if (requireVerified && !user.emailVerified) {
+    if (requireVerified && EMAIL_VERIFICATION_REQUIRED && !user.emailVerified) {
       throw new ForbiddenException({ statusCode: 403, message: 'Please verify your email address first', code: 'EMAIL_NOT_VERIFIED' });
     }
     return true;

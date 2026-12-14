@@ -21,8 +21,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <RequireAuth roles={['ADMIN']}>
       <div className="flex flex-col gap-6 lg:flex-row">
-        <aside className="lg:w-56 lg:shrink-0">
-          <nav className="flex gap-1 overflow-x-auto rounded-2xl border border-line bg-surface p-2 lg:sticky lg:top-24 lg:flex-col">
+        <aside className="-mt-5 sm:mt-0 lg:w-56 lg:shrink-0">
+          <nav className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto border-b border-line bg-surface p-2 sm:mx-0 sm:rounded-2xl sm:border lg:sticky lg:top-24 lg:flex-col">
             {nav.map(({ href, label, icon: Icon }) => {
               const active = href === '/admin' ? pathname === href : pathname.startsWith(href);
               return (

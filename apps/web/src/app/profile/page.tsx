@@ -1,8 +1,9 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { changePasswordSchema, MAX_IMAGE_FILE_MB, NEW_DEVICE_COOLDOWN_HOURS, updateProfileSchema, type DevicesDto, type UserDto } from '@nootloop/shared';
-import { Camera, Laptop } from 'lucide-react';
+import { changePasswordSchema, EMAIL_VERIFICATION_REQUIRED, MAX_IMAGE_FILE_MB, NEW_DEVICE_COOLDOWN_HOURS, updateProfileSchema, type DevicesDto, type UserDto } from '@nootloop/shared';
+import { Camera, Laptop, LogOut } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { FormEvent, useState } from 'react';
 import { CatalogFields, CatalogValue } from '@/components/CatalogFields';
 import { RequireAuth } from '@/components/RequireAuth';
@@ -12,7 +13,8 @@ import { useAuth } from '@/lib/auth';
 import { FieldErrors, serverErrors, validate } from '@/lib/form';
 
 function Profile() {
-  const { user, setUser } = useAuth();
+  const { user, setUser, logout } = useAuth();
+  const router = useRouter();
   const u = user!;
   const [name, setName] = useState(u.name);
   const [catalog, setCatalog] = useState<CatalogValue>({
@@ -82,7 +84,7 @@ function Profile() {
           <p className="text-sm text-ink-muted">{u.email}</p>
           <div className="mt-2 flex flex-wrap justify-center gap-2 sm:justify-start">
             {u.role && <Badge>{u.role}</Badge>}
-            <Badge tone={u.emailVerified ? 'APPROVED' : 'PENDING'}>{u.emailVerified ? 'Email verified' : 'Email not verified'}</Badge>
+            {(EMAIL_VERIFICATION_REQUIRED || u.emailVerified) && <Badge tone={u.emailVerified ? 'APPROVED' : 'PENDING'}>{u.emailVerified ? 'Email verified' : 'Email not verified'}</Badge>}
             <Badge tone="neutral">{u.authProvider === 'GOOGLE' ? 'Google account' : 'Email account'}</Badge>
           </div>
           <p className="mt-2 text-xs text-ink-subtle">Member since {formatDate(u.createdAt)}</p>
@@ -106,6 +108,19 @@ function Profile() {
       {u.role !== 'ADMIN' && <DevicesCard />}
 
       {u.authProvider === 'EMAIL' && <PasswordCard />}
+
+      {/* Phones: the top bar has no log-out button, so it lives here (like app settings screens). */}
+      <Button
+        variant="secondary"
+        size="lg"
+        className="w-full text-accent-ink md:hidden"
+        onClick={async () => {
+          await logout();
+          router.push('/');
+        }}
+      >
+        <LogOut className="size-4" /> Log out
+      </Button>
     </div>
   );
 }

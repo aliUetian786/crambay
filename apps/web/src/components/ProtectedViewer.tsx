@@ -128,7 +128,7 @@ export function ProtectedViewer({ noteId, onLocked }: { noteId: string; onLocked
 
   return (
     <div ref={rootRef} className="protected relative" onContextMenu={(e) => e.preventDefault()}>
-      <div className="sticky top-16 z-10 mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-ink/90 px-4 py-2 text-sm text-canvas backdrop-blur">
+      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-10 mb-4 md:top-16 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-ink/90 px-4 py-2 text-sm text-canvas backdrop-blur">
         <span>
           {session ? (
             session.mode === 'PREVIEW' ? (

@@ -1,5 +1,6 @@
 import { palette } from '@nootloop/shared';
 import type { Metadata, Viewport } from 'next';
+import { MobileTabBar } from '@/components/MobileTabBar';
 import { Navbar } from '@/components/Navbar';
 import { VerifyBanner } from '@/components/VerifyBanner';
 import { themeInitScript } from '@/lib/theme';
@@ -19,6 +20,8 @@ export const viewport: Viewport = {
   ],
   width: 'device-width',
   initialScale: 1,
+  // Lets the page draw under the notch/home bar; header and tab bar pad themselves with safe-area insets.
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -32,10 +35,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Providers>
           <Navbar />
           <VerifyBanner />
-          <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{children}</main>
-          <footer className="border-t border-line py-8 text-center text-sm text-ink-muted">
+          {/* Bottom padding on phones keeps content clear of the tab bar. */}
+          <main className="mx-auto max-w-7xl px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 md:py-8">{children}</main>
+          <footer className="hidden border-t border-line py-8 text-center text-sm text-ink-muted md:block">
             © {new Date().getFullYear()} NootLoop · Notes from seniors, for juniors
           </footer>
+          <MobileTabBar />
         </Providers>
       </body>
     </html>

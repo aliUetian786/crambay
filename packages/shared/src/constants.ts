@@ -6,6 +6,12 @@ export const CURRENCY = 'PKR';
 export const PASSWORD_MIN_LENGTH = 8;
 export const MAX_NOTE_FILE_MB = 50;
 export const MAX_IMAGE_FILE_MB = 5;
+
+/**
+ * Whether buying and uploading need a verified email. Off for now: no email sender (Resend) is set up yet,
+ * so nobody could verify. Turn it on once RESEND_API_KEY is configured, then rebuild API, web and mobile.
+ */
+export const EMAIL_VERIFICATION_REQUIRED = false;
 export const MAX_PRICE = 100_000;
 export const MAX_SEMESTER = 12;
 

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { NEW_DEVICE_COOLDOWN_HOURS, updateProfileSchema, type DevicesDto, type UserDto } from '@nootloop/shared';
+import { EMAIL_VERIFICATION_REQUIRED, NEW_DEVICE_COOLDOWN_HOURS, updateProfileSchema, type DevicesDto, type UserDto } from '@nootloop/shared';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
@@ -72,9 +72,9 @@ export default function Profile() {
         <Muted>{u.email}</Muted>
         <View style={{ flexDirection: 'row', gap: 6 }}>
           {u.role && <Badge label={u.role} />}
-          <Badge label={u.emailVerified ? 'APPROVED' : 'PENDING'} />
+          {(EMAIL_VERIFICATION_REQUIRED || u.emailVerified) && <Badge label={u.emailVerified ? 'APPROVED' : 'PENDING'} />}
         </View>
-        {!u.emailVerified && <Muted style={{ textAlign: 'center' }}>Check your inbox to verify your email before buying or uploading.</Muted>}
+        {EMAIL_VERIFICATION_REQUIRED && !u.emailVerified && <Muted style={{ textAlign: 'center' }}>Check your inbox to verify your email before buying or uploading.</Muted>}
       </Card>
 
       {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
@@ -83,7 +83,7 @@ export default function Profile() {
       </Field>
       {u.role !== 'ADMIN' && <CatalogFields value={catalog} onChange={setCatalog} errors={errors} />}
       <Button title="Save changes" onPress={save} loading={busy} />
-      {!u.emailVerified && (
+      {EMAIL_VERIFICATION_REQUIRED && !u.emailVerified && (
         <Button
           title="Resend verification email"
           variant="secondary"

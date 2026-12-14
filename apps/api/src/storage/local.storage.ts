@@ -32,6 +32,10 @@ export class LocalStorageService extends StorageService {
     await fs.writeFile(`${p}.meta`, JSON.stringify({ contentType }));
   }
 
+  async uploadUrl(): Promise<string | null> {
+    return null;
+  }
+
   async get(bucket: Bucket, key: string): Promise<Buffer> {
     try {
       return await fs.readFile(this.filePath(bucket, key));

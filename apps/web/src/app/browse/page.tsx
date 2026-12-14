@@ -7,7 +7,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { NoteGrid } from '@/components/NoteCard';
 import { NotForAdmins } from '@/components/RequireAuth';
-import { Button, EmptyState, Input, PageHeader, PageLoader, Pagination, Select } from '@/components/ui';
+import { Button, EmptyState, Input, Modal, PageHeader, PageLoader, Pagination, Select } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useDepartments, useSubjects, useUniversities } from '@/lib/queries';
 
@@ -52,68 +52,98 @@ function Browse() {
   // A subject link from the home page may arrive without uni/dept: show it as an active chip.
   const activeCount = ['universityId', 'departmentId', 'subjectId', 'semester'].filter((k) => filters[k as keyof Filters]).length;
 
+  const filterFields = (
+    <>
+      <Select value={filters.universityId ?? ''} onChange={(e) => setFilters({ universityId: e.target.value, departmentId: '', subjectId: '' })}>
+        <option value="">All universities</option>
+        {unis.data?.map((u) => (
+          <option key={u.id} value={u.id}>
+            {u.name}
+          </option>
+        ))}
+      </Select>
+      <Select value={filters.departmentId ?? ''} disabled={!filters.universityId} onChange={(e) => setFilters({ departmentId: e.target.value, subjectId: '' })}>
+        <option value="">All departments</option>
+        {depts.data?.map((d) => (
+          <option key={d.id} value={d.id}>
+            {d.name}
+          </option>
+        ))}
+      </Select>
+      <Select value={filters.subjectId ?? ''} disabled={!filters.departmentId && !filters.subjectId} onChange={(e) => setFilters({ subjectId: e.target.value })}>
+        <option value="">All courses</option>
+        {filters.subjectId && !subjects.data?.some((s) => s.id === filters.subjectId) && <option value={filters.subjectId}>Selected course</option>}
+        {subjects.data?.map((s) => (
+          <option key={s.id} value={s.id}>
+            {s.name}
+          </option>
+        ))}
+      </Select>
+      <Select value={filters.semester ?? ''} onChange={(e) => setFilters({ semester: e.target.value })}>
+        <option value="">Any semester</option>
+        {Array.from({ length: MAX_SEMESTER }, (_, i) => (
+          <option key={i + 1} value={i + 1}>
+            Semester {i + 1}
+          </option>
+        ))}
+      </Select>
+      <Select value={filters.sort ?? ''} onChange={(e) => setFilters({ sort: e.target.value })}>
+        <option value="">Featured & newest</option>
+        <option value="popular">Most popular</option>
+        <option value="price_asc">Price: low to high</option>
+        <option value="price_desc">Price: high to low</option>
+      </Select>
+    </>
+  );
+
   return (
     <div>
       <PageHeader title="Browse notes" subtitle="Filter by university, department and course, or search by title." />
 
-      <div className="mb-6 space-y-3">
+      {/* On phones the search bar sticks under the header while scrolling results. */}
+      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-30 -mx-4 mb-4 space-y-3 bg-canvas/95 px-4 py-2 backdrop-blur-lg sm:static sm:mx-0 sm:mb-6 sm:bg-transparent sm:px-0 sm:py-0 sm:backdrop-blur-none">
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Search className="absolute top-1/2 left-3 size-5 -translate-y-1/2 text-ink-subtle" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by title or subject…" className="pl-10" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search notes or subjects…" enterKeyHint="search" className="pl-10" />
           </div>
-          <Button variant="secondary" className="lg:hidden" onClick={() => setShowFilters((s) => !s)}>
-            <SlidersHorizontal className="size-4" /> Filters{activeCount ? ` (${activeCount})` : ''}
+          <Button variant="secondary" className="relative h-auto px-3 lg:hidden" onClick={() => setShowFilters(true)} aria-label="Filters">
+            <SlidersHorizontal className="size-4" />
+            <span className="hidden sm:inline">Filters</span>
+            {activeCount > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-on-primary">{activeCount}</span>
+            )}
           </Button>
         </div>
 
-        <div className={`${showFilters ? 'grid' : 'hidden'} gap-2 sm:grid-cols-2 lg:grid lg:grid-cols-5`}>
-          <Select value={filters.universityId ?? ''} onChange={(e) => setFilters({ universityId: e.target.value, departmentId: '', subjectId: '' })}>
-            <option value="">All universities</option>
-            {unis.data?.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.name}
-              </option>
-            ))}
-          </Select>
-          <Select value={filters.departmentId ?? ''} disabled={!filters.universityId} onChange={(e) => setFilters({ departmentId: e.target.value, subjectId: '' })}>
-            <option value="">All departments</option>
-            {depts.data?.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </Select>
-          <Select value={filters.subjectId ?? ''} disabled={!filters.departmentId && !filters.subjectId} onChange={(e) => setFilters({ subjectId: e.target.value })}>
-            <option value="">All courses</option>
-            {filters.subjectId && !subjects.data?.some((s) => s.id === filters.subjectId) && <option value={filters.subjectId}>Selected course</option>}
-            {subjects.data?.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </Select>
-          <Select value={filters.semester ?? ''} onChange={(e) => setFilters({ semester: e.target.value })}>
-            <option value="">Any semester</option>
-            {Array.from({ length: MAX_SEMESTER }, (_, i) => (
-              <option key={i + 1} value={i + 1}>
-                Semester {i + 1}
-              </option>
-            ))}
-          </Select>
-          <Select value={filters.sort ?? ''} onChange={(e) => setFilters({ sort: e.target.value })}>
-            <option value="">Featured & newest</option>
-            <option value="popular">Most popular</option>
-            <option value="price_asc">Price: low to high</option>
-            <option value="price_desc">Price: high to low</option>
-          </Select>
+        <div className="hidden gap-2 lg:grid lg:grid-cols-5">
+          {filterFields}
         </div>
         {activeCount > 0 && (
-          <button className="text-sm font-medium text-primary" onClick={() => router.replace(pathname)}>
+          <button className="hidden text-sm font-medium text-primary lg:block" onClick={() => router.replace(pathname)}>
             Clear all filters
           </button>
         )}
       </div>
+
+      {/* Phones and tablets: filters in a bottom sheet. */}
+      <Modal
+        open={showFilters}
+        onClose={() => setShowFilters(false)}
+        title="Filters"
+        footer={
+          <>
+            <Button variant="secondary" disabled={!activeCount} onClick={() => router.replace(pathname)}>
+              Clear all
+            </Button>
+            <Button onClick={() => setShowFilters(false)}>{notes.data ? `Show ${notes.data.total} note${notes.data.total === 1 ? '' : 's'}` : 'Show notes'}</Button>
+          </>
+        }
+      >
+        <div className="grid gap-3">
+          {filterFields}
+        </div>
+      </Modal>
 
       {notes.isLoading ? (
         <PageLoader />

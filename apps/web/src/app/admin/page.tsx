@@ -39,7 +39,7 @@ export default function AdminDashboard() {
 
       <section>
         <h2 className="mb-3 text-sm font-semibold tracking-wide text-ink-muted uppercase">Revenue</h2>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
           <StatCard label="Total revenue" value={formatPrice(s.revenue)} icon={<Wallet className="size-5" />} tone="primary" />
           <StatCard label="Last 30 days" value={formatPrice(s.revenueLast30Days)} icon={<TrendingUp className="size-5" />} tone="primary" />
           <StatCard label="Active accesses" value={s.activeAccesses} icon={<KeyRound className="size-5" />} />
@@ -48,7 +48,7 @@ export default function AdminDashboard() {
 
       <section>
         <h2 className="mb-3 text-sm font-semibold tracking-wide text-ink-muted uppercase">Users</h2>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           <StatCard label="Total users" value={s.totalUsers} icon={<Users className="size-5" />} />
           <StatCard label="Sellers" value={s.sellers} icon={<GraduationCap className="size-5" />} />
           <StatCard label="Buyers" value={s.buyers} icon={<ShoppingBag className="size-5" />} />
@@ -58,7 +58,7 @@ export default function AdminDashboard() {
 
       <section>
         <h2 className="mb-3 text-sm font-semibold tracking-wide text-ink-muted uppercase">Notes & payments</h2>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           <StatCard label="Total notes" value={s.totalNotes} icon={<FileText className="size-5" />} />
           <StatCard label="Approved" value={s.approvedNotes} icon={<CheckCircle2 className="size-5" />} tone="primary" />
           <StatCard label="Pending notes" value={s.pendingNotes} icon={<Clock className="size-5" />} tone="accent" />
