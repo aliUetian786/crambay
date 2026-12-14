@@ -187,7 +187,7 @@ function EditUserSheet({
     setRole(user.role ?? '');
   }
   const confirmReset = () =>
-    RNAlert.alert('Sign out everywhere?', 'For a lost or replaced phone: signs the user out on all devices and lifts the 24-hour wait for a new device.', [
+    RNAlert.alert('Sign out everywhere?', 'For a lost or replaced phone: signs the user out on all devices, so they can sign in on any 2 devices.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Reset devices', style: 'destructive', onPress: onResetDevices },
     ]);

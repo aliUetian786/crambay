@@ -1,6 +1,6 @@
 import { BadRequestException, Controller, Delete, ForbiddenException, Get, Global, HttpCode, Injectable, Module, NotFoundException, Param, UnauthorizedException } from '@nestjs/common';
 import type { Prisma, Role } from '@prisma/client';
-import { MAX_DEVICES, NEW_DEVICE_COOLDOWN_HOURS, type DevicesDto } from '@noteloop/shared';
+import { MAX_DEVICES, type DevicesDto } from '@noteloop/shared';
 import type { Request } from 'express';
 import type { AuthUser } from '../common/auth-user';
 import { AllowIncompleteProfile, CurrentUser } from '../common/decorators';
@@ -58,10 +58,8 @@ export function describeUserAgent(ua = ''): string {
  * Device limit (owner rule):
  *  - a non-admin account can be signed in on at most MAX_DEVICES (2) devices at once;
  *  - to use a third device the user first signs out on one of them (logout, or "Sign out" in Profile → Devices);
- *  - once the account has used 2 devices, a brand-new device can only be added NEW_DEVICE_COOLDOWN_HOURS (24 h)
- *    after the previous new device, and so on for every further swap;
- *  - signing back in on a device that was used before doesn't count as a new device (no cooldown), but still needs a free slot;
- *  - an admin can reset a user's devices (lost phone), which also clears the cooldown.
+ *    the freed slot can be used right away by any device, new or used before (no waiting period);
+ *  - an admin can reset a user's devices (lost phone).
  * Devices unused for longer than the refresh-token lifetime free their slot automatically.
  */
 @Injectable()
@@ -107,35 +105,14 @@ export class DevicesService {
       }
 
       if (existing) {
-        // A device used before: free to come back, no cooldown.
+        // A device used before: take the free slot again.
         await tx.device.update({ where: { id: existing.id }, data: { revokedAt: null, lastSeenAt: now, name } });
         return existing.id;
-      }
-
-      const allowedAt = await this.newDeviceAllowedAt(user.id, tx, now);
-      if (allowedAt) {
-        const hours = Math.ceil((allowedAt.getTime() - now.getTime()) / HOUR_MS);
-        throw new ForbiddenException({
-          statusCode: 403,
-          code: 'DEVICE_COOLDOWN',
-          retryAt: allowedAt.toISOString(),
-          message: `A new device can only be added ${NEW_DEVICE_COOLDOWN_HOURS} hours after the last one. Please try again in about ${hours} hour${hours === 1 ? '' : 's'}.`,
-        });
       }
 
       const created = await tx.device.create({ data: { userId: user.id, deviceKey: key, name, createdAt: now, lastSeenAt: now } });
       return created.id;
     });
-  }
-
-  /** null = a new device may be added now (if a slot is free). */
-  private async newDeviceAllowedAt(userId: string, db: Prisma.TransactionClient | PrismaService = this.prisma, now = new Date()): Promise<Date | null> {
-    const used = await db.device.count({ where: { userId } });
-    if (used < MAX_DEVICES) return null;
-    const last = await db.device.findFirst({ where: { userId }, orderBy: { createdAt: 'desc' }, select: { createdAt: true } });
-    if (!last) return null;
-    const at = new Date(last.createdAt.getTime() + NEW_DEVICE_COOLDOWN_HOURS * HOUR_MS);
-    return at > now ? at : null;
   }
 
   /** Used by token refresh: the device must still be signed in. */
@@ -156,10 +133,8 @@ export class DevicesService {
   async list(userId: string, currentDeviceId: string | null): Promise<DevicesDto> {
     const now = new Date();
     const rows = await this.prisma.device.findMany({ where: this.activeWhere(userId, now), orderBy: { createdAt: 'asc' } });
-    const allowedAt = await this.newDeviceAllowedAt(userId, this.prisma, now);
     return {
       max: MAX_DEVICES,
-      newDeviceAllowedAt: allowedAt?.toISOString() ?? null,
       devices: rows.map((d) => ({
         id: d.id,
         name: d.name,
@@ -180,7 +155,7 @@ export class DevicesService {
     return this.prisma.device.groupBy({ by: ['userId'], where: { userId: { in: userIds }, revokedAt: null, lastSeenAt: { gt: this.staleBefore() } }, _count: true });
   }
 
-  /** Admin: sign the user out everywhere and forget their devices (also clears the 24 h cooldown). */
+  /** Admin: sign the user out everywhere and forget their devices. */
   async reset(userId: string) {
     await this.prisma.device.deleteMany({ where: { userId } }); // cascades to their refresh tokens
   }

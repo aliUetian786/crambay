@@ -16,7 +16,7 @@ export class ApiError extends Error {
 
 /**
  * Random id for this browser, kept in localStorage. The API uses it for the device limit
- * (max 2 devices per account, a new one 24 h after the last). Clearing site data = a new device.
+ * (max 2 devices per account at a time). Clearing site data = a new device.
  */
 const DEVICE_KEY = 'nl_device_id';
 let deviceId: string | null = null;

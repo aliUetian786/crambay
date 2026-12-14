@@ -110,7 +110,7 @@ export class AdminService {
     return { ...(await this.mapper.toDto(u)), notesCount: u._count.notes, purchasesCount: u._count.purchases, activeDevices: devices?._count ?? 0 };
   }
 
-  /** Lost phone / new phone: sign the user out on every device and clear the 24 h new-device wait. */
+  /** Lost phone / new phone: sign the user out on every device. */
   async resetDevices(admin: AuthUser, id: string) {
     const user = await this.prisma.user.findFirst({ where: { id, deletedAt: null } });
     if (!user) throw new NotFoundException('User not found');

@@ -225,7 +225,7 @@ export interface SettingsDto {
 export interface DeviceDto {
   id: string;
   name: string;
-  /** When this device was first signed in (starts the 24 h new-device cooldown). */
+  /** When this device was first signed in. */
   addedAt: ISODate;
   lastSeenAt: ISODate;
   isCurrent: boolean;
@@ -234,6 +234,4 @@ export interface DeviceDto {
 export interface DevicesDto {
   devices: DeviceDto[];
   max: number;
-  /** When a brand-new device may next be added, or null if it can be added now (given a free slot). */
-  newDeviceAllowedAt: ISODate | null;
 }

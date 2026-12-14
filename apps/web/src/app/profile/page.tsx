@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { changePasswordSchema, EMAIL_VERIFICATION_REQUIRED, MAX_IMAGE_FILE_MB, NEW_DEVICE_COOLDOWN_HOURS, updateProfileSchema, type DevicesDto, type UserDto } from '@noteloop/shared';
+import { changePasswordSchema, EMAIL_VERIFICATION_REQUIRED, MAX_IMAGE_FILE_MB, updateProfileSchema, type DevicesDto, type UserDto } from '@noteloop/shared';
 import { Camera, Laptop, LogOut } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useState } from 'react';
@@ -125,7 +125,7 @@ function Profile() {
   );
 }
 
-/** Device limit: max 2 devices; signing one out frees a slot (a brand-new device needs 24 h after the last one). */
+/** Device limit: max 2 devices at once; signing one out frees a slot for any device right away. */
 function DevicesCard() {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['devices'], queryFn: () => api<DevicesDto>('/users/me/devices') });
@@ -139,8 +139,7 @@ function DevicesCard() {
     <Card>
       <h2 className="font-semibold">Your devices</h2>
       <p className="mt-1 mb-4 text-sm text-ink-muted">
-        Your account works on up to {d?.max ?? 2} devices at a time. To use another device, sign out on one of these first. A new device can be added{' '}
-        {NEW_DEVICE_COOLDOWN_HOURS} hours after the last new one.
+        Your account works on up to {d?.max ?? 2} devices at a time. To use another device, sign out on one of these first, then sign in on the new device right away.
       </p>
       {q.error && <Alert>{errorMessage(q.error)}</Alert>}
       {remove.error && <Alert>{errorMessage(remove.error)}</Alert>}
@@ -167,9 +166,6 @@ function DevicesCard() {
           </li>
         ))}
       </ul>
-      {d?.newDeviceAllowedAt && (
-        <p className="mt-3 text-xs text-ink-muted">A new device can be added after {formatDate(d.newDeviceAllowedAt, true)}. A device you have used before can sign back in without waiting (if a slot is free).</p>
-      )}
     </Card>
   );
 }

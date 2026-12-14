@@ -36,7 +36,7 @@ const DEVICE_KEY = 'noteloop.deviceId';
 
 /**
  * Random id for this phone, kept in SecureStore. The API uses it for the device limit
- * (max 2 devices per account; a new device 24 h after the last). Reinstalling the app = a new device on Android.
+ * (max 2 devices per account at a time). Reinstalling the app = a new device on Android.
  */
 let deviceIdPromise: Promise<string> | null = null;
 export function getDeviceId(): Promise<string> {

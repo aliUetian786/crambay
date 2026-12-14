@@ -121,14 +121,14 @@ model RefreshToken {
 }
 
 /// A device (browser or phone) an account is signed in on. Max 2 active per account;
-/// a brand-new device can only be added 24 h after the previous one (see DevicesService).
+/// signing one out frees its slot for any device right away (see DevicesService).
 model Device {
   id         String    @id @default(cuid())
   userId     String
   /// random id generated and kept by the client (localStorage on web, SecureStore on mobile)
   deviceKey  String
   name       String
-  /// first sign-in on this device: starts the new-device cooldown
+  /// first sign-in on this device
   createdAt  DateTime  @default(now())
   lastSeenAt DateTime  @default(now())
   /// set when the user logs out on it / removes it; frees the slot

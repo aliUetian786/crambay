@@ -69,7 +69,7 @@ async function code(p: Promise<unknown>): Promise<string | undefined> {
   }
 }
 
-describe('DevicesService (max 2 devices, new device 24 h after the last)', () => {
+describe('DevicesService (max 2 devices at once, no waiting period)', () => {
   let svc: DevicesService;
   let now: number;
   const at = (ms: number) => jest.setSystemTime((now = ms));
@@ -90,28 +90,20 @@ describe('DevicesService (max 2 devices, new device 24 h after the last)', () =>
     expect(await svc.bind(buyer, dev(1))).toBe(a);
   });
 
-  it('after signing out one device, a new device needs 24 h since the second login, and so on', async () => {
+  it('after signing out one device, any brand-new device can sign in immediately, again and again', async () => {
     await svc.bind(buyer, dev(1));
-    at(now + 2 * HOUR);
-    const second = await svc.bind(buyer, dev(2)); // second device at T+2h
+    const second = await svc.bind(buyer, dev(2));
     await svc.release(second!);
 
-    at(now + 10 * HOUR); // 10 h after the second login
-    expect(await code(svc.bind(buyer, dev(3)))).toBe('DEVICE_COOLDOWN');
-
-    at(now + 14 * HOUR + 1000); // just over 24 h after the second login
-    const third = await svc.bind(buyer, dev(3));
+    const third = await svc.bind(buyer, dev(3)); // no waiting
     expect(third).toBeTruthy();
+    expect(await code(svc.bind(buyer, dev(4)))).toBe('DEVICE_LIMIT'); // still max 2 at once
 
-    // swap again: the 4th device must wait 24 h after the 3rd
     await svc.release(third!);
-    at(now + 23 * HOUR);
-    expect(await code(svc.bind(buyer, dev(4)))).toBe('DEVICE_COOLDOWN');
-    at(now + 1 * HOUR + 1000);
-    expect(await svc.bind(buyer, dev(4))).toBeTruthy();
+    expect(await svc.bind(buyer, dev(4))).toBeTruthy(); // next swap, also immediate
   });
 
-  it('a device used before can sign back in without the 24 h wait, but still needs a free slot', async () => {
+  it('a device used before can sign back in, but still needs a free slot', async () => {
     const a = await svc.bind(buyer, dev(1));
     await svc.bind(buyer, dev(2));
     await svc.release(a!);
@@ -119,16 +111,16 @@ describe('DevicesService (max 2 devices, new device 24 h after the last)', () =>
     expect(await code(svc.bind(buyer, dev(3)))).toBe('DEVICE_LIMIT');
   });
 
-  it('reports when the next new device is allowed', async () => {
+  it('lists the signed-in devices and the limit', async () => {
     await svc.bind(buyer, dev(1));
-    expect((await svc.list(buyer.id, null)).newDeviceAllowedAt).toBeNull();
     await svc.bind(buyer, dev(2));
     const list = await svc.list(buyer.id, null);
+    expect(list.max).toBe(2);
     expect(list.devices).toHaveLength(2);
-    expect(list.newDeviceAllowedAt).toBe(new Date(now + 24 * HOUR).toISOString());
+    expect(list).not.toHaveProperty('newDeviceAllowedAt');
   });
 
-  it('admin reset frees every slot and clears the wait', async () => {
+  it('admin reset frees every slot', async () => {
     await svc.bind(buyer, dev(1));
     await svc.bind(buyer, dev(2));
     await svc.reset(buyer.id);

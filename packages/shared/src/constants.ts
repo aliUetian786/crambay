@@ -107,10 +107,8 @@ export type SettingKey = (typeof SettingKey)[keyof typeof SettingKey];
 // Device limit
 // ---------------------------------------------------------------------------
 
-/** A (non-admin) account can be signed in on at most this many devices at once. */
+/** A (non-admin) account can be signed in on at most this many devices at once. Signing one out frees its slot immediately. */
 export const MAX_DEVICES = 2;
-/** Once an account has used MAX_DEVICES devices, a new device can only be added this long after the last one. */
-export const NEW_DEVICE_COOLDOWN_HOURS = 24;
 
 // ---------------------------------------------------------------------------
 // Orders & WhatsApp confirmation

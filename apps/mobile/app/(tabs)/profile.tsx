@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { EMAIL_VERIFICATION_REQUIRED, NEW_DEVICE_COOLDOWN_HOURS, updateProfileSchema, type DevicesDto, type UserDto } from '@noteloop/shared';
+import { EMAIL_VERIFICATION_REQUIRED, updateProfileSchema, type DevicesDto, type UserDto } from '@noteloop/shared';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { Image, Pressable, Text, View } from 'react-native';
@@ -103,7 +103,7 @@ export default function Profile() {
   );
 }
 
-/** Device limit: max 2 devices; sign one out to use another (a brand-new device needs 24 h after the last one). */
+/** Device limit: max 2 devices at once; sign one out to use another right away. */
 function Devices({ onSignOutHere }: { onSignOutHere: () => void }) {
   const { c } = useTheme();
   const qc = useQueryClient();
@@ -117,8 +117,7 @@ function Devices({ onSignOutHere }: { onSignOutHere: () => void }) {
     <Card>
       <H2>Your devices</H2>
       <Muted>
-        Your account works on up to {d?.max ?? 2} devices at a time. To use another device, sign out on one of these first. A new device can be added{' '}
-        {NEW_DEVICE_COOLDOWN_HOURS} hours after the last new one.
+        Your account works on up to {d?.max ?? 2} devices at a time. To use another device, sign out on one of these first, then sign in on the new device right away.
       </Muted>
       {(q.error || remove.error) && <Alert>{errorMessage(q.error ?? remove.error)}</Alert>}
       {d?.devices.map((dev) => (
@@ -133,7 +132,6 @@ function Devices({ onSignOutHere }: { onSignOutHere: () => void }) {
           <Button title="Sign out" variant="secondary" onPress={() => (dev.isCurrent ? onSignOutHere() : remove.mutate(dev.id))} loading={remove.isPending && remove.variables === dev.id} />
         </View>
       ))}
-      {d?.newDeviceAllowedAt && <Muted style={{ fontSize: 12 }}>A new device can be added after {formatDate(d.newDeviceAllowedAt, true)}.</Muted>}
     </Card>
   );
 }
