@@ -292,30 +292,39 @@ export class AdminService {
   // ------------------------------------------------------------------ catalog
 
   createUniversity(name: string, emailDomains: string[] = []) {
-    return this.prisma.university.create({ data: { name, emailDomains } });
+    return this.catalogChanged(this.prisma.university.create({ data: { name, emailDomains } }));
   }
   updateUniversity(id: string, name: string, emailDomains?: string[]) {
-    return this.prisma.university.update({ where: { id }, data: { name, emailDomains } });
+    return this.catalogChanged(this.prisma.university.update({ where: { id }, data: { name, emailDomains } }));
   }
   deleteUniversity(id: string) {
-    return this.prisma.university.delete({ where: { id } });
+    return this.catalogChanged(this.prisma.university.delete({ where: { id } }));
   }
   createDepartment(universityId: string, name: string) {
-    return this.prisma.department.create({ data: { universityId, name } });
+    return this.catalogChanged(this.prisma.department.create({ data: { universityId, name } }));
   }
   updateDepartment(id: string, name: string) {
-    return this.prisma.department.update({ where: { id }, data: { name } });
+    return this.catalogChanged(this.prisma.department.update({ where: { id }, data: { name } }));
   }
   deleteDepartment(id: string) {
-    return this.prisma.department.delete({ where: { id } });
+    return this.catalogChanged(this.prisma.department.delete({ where: { id } }));
   }
   createSubject(departmentId: string, name: string, code?: string) {
-    return this.prisma.subject.create({ data: { departmentId, name, code: code || null } });
+    return this.catalogChanged(this.prisma.subject.create({ data: { departmentId, name, code: code || null } }));
   }
   updateSubject(id: string, name: string, code?: string) {
-    return this.prisma.subject.update({ where: { id }, data: { name, code: code || null } });
+    return this.catalogChanged(this.prisma.subject.update({ where: { id }, data: { name, code: code || null } }));
   }
   deleteSubject(id: string) {
-    return this.prisma.subject.delete({ where: { id } });
+    return this.catalogChanged(this.prisma.subject.delete({ where: { id } }));
+  }
+
+  /** Run a catalog write, then drop the cached lists so readers see it immediately. */
+  private async catalogChanged<T>(write: Promise<T>): Promise<T> {
+    try {
+      return await write;
+    } finally {
+      this.catalog.invalidate();
+    }
   }
 }

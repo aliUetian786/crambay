@@ -8,6 +8,7 @@ import {
   SettingsDto,
   UpdateSettingsInput,
 } from '@noteloop/shared';
+import { TtlCache } from '../common/cache';
 import { PrismaService } from '../prisma/prisma.service';
 
 const DEFAULTS: SettingsDto = {
@@ -20,9 +21,16 @@ const DEFAULTS: SettingsDto = {
 
 @Injectable()
 export class SettingsService {
+  /** Read on every note open and upload, changed rarely: cached briefly, dropped when an admin saves. */
+  private readonly cache = new TtlCache<SettingsDto>(20_000, 1);
+
   constructor(private readonly prisma: PrismaService) {}
 
-  async getAll(): Promise<SettingsDto> {
+  getAll(): Promise<SettingsDto> {
+    return this.cache.get('all', () => this.load());
+  }
+
+  private async load(): Promise<SettingsDto> {
     const rows = await this.prisma.setting.findMany();
     const map = new Map(rows.map((r) => [r.key, r.value]));
     return {
@@ -40,6 +48,7 @@ export class SettingsService {
         this.prisma.setting.upsert({ where: { key }, create: { key, value }, update: { value } }),
       ),
     );
+    this.cache.invalidate();
     return this.getAll();
   }
 

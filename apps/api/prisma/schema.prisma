@@ -196,6 +196,8 @@ model Subject {
   notes      Note[]
 
   @@unique([departmentId, name])
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Subject_name_trgm_idx")
+  @@index([code(ops: raw("gin_trgm_ops"))], type: Gin, map: "Subject_code_trgm_idx")
 }
 
 model UserSubject {
@@ -246,10 +248,15 @@ model Note {
   subject    Subject    @relation(fields: [subjectId], references: [id], onDelete: Restrict)
   purchases  Purchase[]
 
-  @@index([status, deletedAt])
+  // Browse / home feeds: visible notes, newest (or featured) first
+  @@index([status, deletedAt, createdAt(sort: Desc)])
+  @@index([status, deletedAt, isFeatured, createdAt(sort: Desc)])
   @@index([universityId, departmentId, subjectId])
   @@index([sellerId])
   @@index([price])
+  // Trigram indexes so the browse search (ILIKE '%text%') doesn't scan the table (see migration)
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "Note_title_trgm_idx")
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, map: "Note_description_trgm_idx")
 }
 
 model Purchase {
@@ -309,6 +316,7 @@ model Notification {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, read])
+  @@index([userId, createdAt(sort: Desc)])
 }
 
 /// Admin-editable key/value settings (payment accounts, preview pages, …)

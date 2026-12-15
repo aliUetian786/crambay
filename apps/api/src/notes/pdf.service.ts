@@ -29,6 +29,9 @@ class LruCache<V> {
   }
 }
 
+const TILT_DEG = 35;
+const TILT = (TILT_DEG * Math.PI) / 180;
+
 /** Standard PDF fonts only cover WinAnsi; replace anything else so drawing never throws. */
 const ascii = (s: string) => s.replace(/[^\x20-\x7E]/g, '?');
 
@@ -88,9 +91,14 @@ export class PdfService {
       const textWidth = font.widthOfTextAtSize(line, size);
       const stepX = textWidth + size * 4;
       const stepY = size * 7;
-      // Tile diagonally across (and beyond) the page so cropping can't remove it.
-      for (let y = -height; y < height * 2; y += stepY) {
-        for (let x = -width; x < width * 2; x += stepX) {
+      // Tile diagonally across the page so cropping can't remove it. The grid is anchored at (-width, -height)
+      // as before, but tiles whose rotated text can't reach the page are skipped (about 7x fewer draw calls).
+      const reachX = textWidth * Math.cos(TILT); // how far a tile's text extends right of its origin
+      const reachY = textWidth * Math.sin(TILT) + size; // ... and up
+      const firstX = -width + Math.max(0, Math.ceil((-reachX + width) / stepX)) * stepX;
+      const firstY = -height + Math.max(0, Math.ceil((-reachY + height) / stepY)) * stepY;
+      for (let y = firstY; y < height + size; y += stepY) {
+        for (let x = firstX; x < width + size; x += stepX) {
           page.drawText(line, {
             x,
             y,
@@ -98,7 +106,7 @@ export class PdfService {
             font,
             color: rgb(0.35, 0.35, 0.45),
             opacity: 0.13,
-            rotate: degrees(35),
+            rotate: degrees(TILT_DEG),
           });
         }
       }

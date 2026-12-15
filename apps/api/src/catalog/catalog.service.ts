@@ -1,33 +1,54 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import type { FeaturedSubjectDto } from '@noteloop/shared';
+import { TtlCache } from '../common/cache';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class CatalogService {
+  // The catalog changes only when an admin edits it, so lists are cached (and dropped on every admin edit).
+  private readonly lists = new TtlCache<any>(60_000, 300) // eslint-disable-line @typescript-eslint/no-explicit-any;
+  private readonly featured = new TtlCache<FeaturedSubjectDto[]>(60_000, 4);
+
   constructor(private readonly prisma: PrismaService) {}
 
+  /** Admin catalog edits call this so the next read sees the change at once (on this instance). */
+  invalidate() {
+    this.lists.invalidate();
+    this.featured.invalidate();
+  }
+
   universities() {
-    return this.prisma.university.findMany({ orderBy: { name: 'asc' }, select: { id: true, name: true, emailDomains: true } });
+    return this.lists.get('u', () =>
+      this.prisma.university.findMany({ orderBy: { name: 'asc' }, select: { id: true, name: true, emailDomains: true } }),
+    );
   }
 
   departments(universityId?: string) {
-    return this.prisma.department.findMany({
-      where: universityId ? { universityId } : undefined,
-      orderBy: { name: 'asc' },
-      select: { id: true, name: true, universityId: true },
-    });
+    return this.lists.get(`d:${universityId ?? ''}`, () =>
+      this.prisma.department.findMany({
+        where: universityId ? { universityId } : undefined,
+        orderBy: { name: 'asc' },
+        select: { id: true, name: true, universityId: true },
+      }),
+    );
   }
 
   subjects(departmentId?: string) {
-    return this.prisma.subject.findMany({
-      where: departmentId ? { departmentId } : undefined,
-      orderBy: { name: 'asc' },
-      select: { id: true, name: true, code: true, departmentId: true },
-    });
+    return this.lists.get(`s:${departmentId ?? ''}`, () =>
+      this.prisma.subject.findMany({
+        where: departmentId ? { departmentId } : undefined,
+        orderBy: { name: 'asc' },
+        select: { id: true, name: true, code: true, departmentId: true },
+      }),
+    );
   }
 
   /** Subjects with the most approved notes (home page "featured subjects"). */
-  async featuredSubjects(limit = 8): Promise<FeaturedSubjectDto[]> {
+  featuredSubjects(limit = 8): Promise<FeaturedSubjectDto[]> {
+    return this.featured.get(String(limit), () => this.loadFeaturedSubjects(limit));
+  }
+
+  private async loadFeaturedSubjects(limit: number): Promise<FeaturedSubjectDto[]> {
     const groups = await this.prisma.note.groupBy({
       by: ['subjectId'],
       where: { status: 'APPROVED', deletedAt: null },

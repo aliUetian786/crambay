@@ -3,6 +3,8 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Import only the icons that are used instead of the whole lucide-react barrel (smaller JS, faster first load).
+  experimental: { optimizePackageImports: ['lucide-react', '@tanstack/react-query'] },
   // Dev server uses Turbopack (`next dev --turbopack`): pages compile far faster than with webpack.
   turbopack: {
     resolveAlias: { canvas: './src/lib/empty-module.ts' },

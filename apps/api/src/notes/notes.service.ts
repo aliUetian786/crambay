@@ -17,6 +17,7 @@ import {
 import { AccessService } from '../access/access.service';
 import { ActivityService } from '../activity/activity.service';
 import type { AuthUser } from '../common/auth-user';
+import { TtlCache } from '../common/cache';
 import { assertPdf, NOTE_UPLOAD_LIMIT } from '../common/files';
 import { paged, paginate } from '../common/pagination';
 import { env } from '../config/env';
@@ -45,6 +46,9 @@ const clampPreview = (requested: number, pageCount: number) => Math.max(1, Math.
 
 @Injectable()
 export class NotesService {
+  /** The shared (not personalised) part of the home page: same for everyone, so a few seconds of caching is safe. */
+  private readonly publicFeed = new TtlCache<{ featured: ReturnType<typeof toNoteCard>[]; latest: ReturnType<typeof toNoteCard>[] }>(10_000, 1);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: StorageService,
@@ -91,31 +95,33 @@ export class NotesService {
 
   /** Home page: featured notes, then newest. Personalised by the user's subjects when logged in. */
   async home(user?: AuthUser) {
-    const featured = await this.prisma.note.findMany({
-      where: { ...visibleNoteWhere, isFeatured: true },
+    // Shared feeds (cached) and the user's own "for you" list load at the same time.
+    const [shared, forYou] = await Promise.all([this.publicFeed.get('home', () => this.loadPublicFeed()), user ? this.forYou(user) : []]);
+    return { ...shared, forYou };
+  }
+
+  private async loadPublicFeed() {
+    const [featured, latest] = await Promise.all([
+      this.prisma.note.findMany({
+        where: { ...visibleNoteWhere, isFeatured: true },
+        include: noteInclude,
+        orderBy: { createdAt: 'desc' },
+        take: 8,
+      }),
+      this.prisma.note.findMany({ where: visibleNoteWhere, include: noteInclude, orderBy: { createdAt: 'desc' }, take: 8 }),
+    ]);
+    return { featured: featured.map(toNoteCard), latest: latest.map(toNoteCard) };
+  }
+
+  private async forYou(user: AuthUser) {
+    // One query: notes whose subject is one of the user's subjects (no separate round trip for the ids).
+    const notes = await this.prisma.note.findMany({
+      where: { ...visibleNoteWhere, subject: { users: { some: { userId: user.id } } }, sellerId: { not: user.id } },
       include: noteInclude,
       orderBy: { createdAt: 'desc' },
       take: 8,
     });
-    const latest = await this.prisma.note.findMany({
-      where: visibleNoteWhere,
-      include: noteInclude,
-      orderBy: { createdAt: 'desc' },
-      take: 8,
-    });
-    let forYou: typeof latest = [];
-    if (user) {
-      const subjects = await this.prisma.userSubject.findMany({ where: { userId: user.id }, select: { subjectId: true } });
-      if (subjects.length) {
-        forYou = await this.prisma.note.findMany({
-          where: { ...visibleNoteWhere, subjectId: { in: subjects.map((s) => s.subjectId) }, sellerId: { not: user.id } },
-          include: noteInclude,
-          orderBy: { createdAt: 'desc' },
-          take: 8,
-        });
-      }
-    }
-    return { featured: featured.map(toNoteCard), latest: latest.map(toNoteCard), forYou: forYou.map(toNoteCard) };
+    return notes.map(toNoteCard);
   }
 
   async detail(noteId: string, user?: AuthUser): Promise<NoteDetailDto> {
@@ -305,11 +311,15 @@ export class NotesService {
   // ------------------------------------------------------------------ protected viewer
 
   /** Decide what this user may see of a note. Re-evaluated on every stream request (rule 4). */
-  private async resolveMode(note: Note & { seller: Pick<User, 'isBlocked' | 'deletedAt'> }, user: AuthUser): Promise<ViewerMode | null> {
-    if (user.role === 'ADMIN') return 'FULL';
-    if (note.sellerId === user.id && !note.deletedAt) return 'FULL';
-    if (await this.access.activePurchase(user.id, note.id)) return 'FULL';
-    if (await this.isPubliclyVisible(note)) return 'PREVIEW';
+  private async resolveMode(
+    note: Note & { seller: Pick<User, 'isBlocked' | 'deletedAt'> },
+    user: AuthUser,
+  ): Promise<{ mode: ViewerMode; accessEnd: Date | null } | null> {
+    if (user.role === 'ADMIN') return { mode: 'FULL', accessEnd: null };
+    if (note.sellerId === user.id && !note.deletedAt) return { mode: 'FULL', accessEnd: null };
+    const purchase = await this.access.activePurchase(user.id, note.id);
+    if (purchase) return { mode: 'FULL', accessEnd: purchase.accessEnd };
+    if (await this.isPubliclyVisible(note)) return { mode: 'PREVIEW', accessEnd: null };
     return null;
   }
 
@@ -322,13 +332,13 @@ export class NotesService {
   async viewerSession(noteId: string, user: AuthUser): Promise<ViewerSessionDto> {
     const note = await this.prisma.note.findUnique({ where: { id: noteId }, include: { seller: true } });
     if (!note) throw new NotFoundException('Note not found');
-    const mode = await this.resolveMode(note, user);
-    if (!mode) throw new NotFoundException('Note not found');
+    const resolved = await this.resolveMode(note, user);
+    if (!resolved) throw new NotFoundException('Note not found');
+    const { mode, accessEnd } = resolved;
 
     const payload: FileTokenPayload = { sub: user.id, nid: note.id, mode, typ: 'file' };
     const ttl = env().FILE_TOKEN_TTL_SECONDS;
     const token = await this.jwt.signAsync(payload, { secret: env().FILE_TOKEN_SECRET, expiresIn: ttl });
-    const active = mode === 'FULL' && user.role !== 'ADMIN' && note.sellerId !== user.id ? await this.access.activePurchase(user.id, note.id) : null;
 
     return {
       mode,
@@ -337,7 +347,7 @@ export class NotesService {
       pageCount: mode === 'FULL' ? note.pageCount : clampPreview(note.previewPages, note.pageCount),
       totalPages: note.pageCount,
       watermark: { name: user.name, email: user.email, date: watermarkDate() },
-      accessEnd: active?.accessEnd?.toISOString() ?? null,
+      accessEnd: accessEnd?.toISOString() ?? null,
     };
   }
 
@@ -357,7 +367,7 @@ export class NotesService {
 
     const note = await this.prisma.note.findUnique({ where: { id: payload.nid }, include: { seller: true } });
     if (!note) throw new NotFoundException('Note not found');
-    const mode = await this.resolveMode(note, user);
+    const mode = (await this.resolveMode(note, user))?.mode;
     if (!mode || (payload.mode === 'FULL' && mode !== 'FULL')) throw new ForbiddenException({ statusCode: 403, message: 'Your access to this note has ended', code: 'ACCESS_ENDED' });
 
     let original = this.pdf.cachedOriginal(note.fileKey);

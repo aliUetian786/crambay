@@ -6,6 +6,7 @@ import type { Request } from 'express';
 import { EMAIL_VERIFICATION_REQUIRED } from '@noteloop/shared';
 import { env } from '../config/env';
 import { PrismaService } from '../prisma/prisma.service';
+import { SingleFlight } from './cache';
 import type { AuthUser } from './auth-user';
 import { ALLOW_INCOMPLETE_KEY, IS_PUBLIC_KEY, REQUIRE_VERIFIED_KEY, ROLES_KEY } from './decorators';
 
@@ -24,6 +25,12 @@ export interface AccessTokenPayload {
  */
 @Injectable()
 export class AuthGuard implements CanActivate {
+  /**
+   * A page load fires several API calls at once with the same token. They share one user lookup while it
+   * is in flight; nothing is kept afterwards, so blocking / deleting a user still takes effect on the next request.
+   */
+  private readonly lookups = new SingleFlight<AuthUser>();
+
   constructor(
     private readonly reflector: Reflector,
     private readonly jwt: JwtService,
@@ -78,6 +85,11 @@ export class AuthGuard implements CanActivate {
     }
     if (payload.typ !== 'access') throw new UnauthorizedException('Invalid token');
 
+    return this.lookups.run(`${payload.sub}:${payload.did ?? ''}`, () => this.loadUser(payload));
+  }
+
+  /** One DB round trip: the user, their subject count and whether this device is still registered. */
+  private async loadUser(payload: AccessTokenPayload): Promise<AuthUser> {
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
       select: {
