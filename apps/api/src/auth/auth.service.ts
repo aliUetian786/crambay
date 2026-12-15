@@ -4,7 +4,7 @@ import type { AuthResponse, CompleteProfileInput, LoginInput, RegisterInput } fr
 import { ActivityService } from '../activity/activity.service';
 import { CatalogService } from '../catalog/catalog.service';
 import { randomToken, sha256 } from '../common/crypto';
-import { DeviceInfo, DevicesService } from '../devices/devices.service';
+import { DeviceInfo, DevicesService, signedOut } from '../devices/devices.service';
 import { MailService } from '../mail/mail.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { userInclude, UserMapper } from '../users/user.mapper';
@@ -109,15 +109,32 @@ export class AuthService {
     return this.respond(userId, { deviceId });
   }
 
+  /**
+   * Called on every page load of a logged-in user, so it is built for few round trips: validate the
+   * token (1), then retire it, load the user with relations and check the device in parallel (1),
+   * then issue the new tokens, mark the device as seen and build the profile in parallel (1).
+   * The checks and their order are unchanged: the old token is always retired first.
+   */
   async refresh(refreshToken: string, userAgent?: string): Promise<AuthResponse> {
-    const { userId, deviceId } = await this.tokens.rotate(refreshToken);
-    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    const row = await this.tokens.check(refreshToken);
+    const [, user, deviceActive] = await Promise.all([
+      this.tokens.markUsed(row.id),
+      this.prisma.user.findUnique({ where: { id: row.userId }, include: userInclude }),
+      row.deviceId ? this.devices.isActive(row.deviceId) : Promise.resolve(true),
+    ]);
     if (!user || user.deletedAt) throw new UnauthorizedException('Account not found');
     if (user.isBlocked) throw new ForbiddenException({ statusCode: 403, message: 'Your account has been blocked', code: 'BLOCKED' });
-    if (deviceId) await this.devices.assertActive(deviceId);
+    if (!deviceActive) throw signedOut();
     // Sessions from before an admin promotion/demotion: re-bind so the device rules always match the current role.
-    if (!deviceId && user.role !== 'ADMIN') throw new UnauthorizedException({ statusCode: 401, message: 'Please log in again', code: 'REFRESH_INVALID' });
-    return this.respond(userId, { deviceId: user.role === 'ADMIN' ? null : deviceId }, userAgent);
+    if (!row.deviceId && user.role !== 'ADMIN') throw new UnauthorizedException({ statusCode: 401, message: 'Please log in again', code: 'REFRESH_INVALID' });
+
+    const deviceId = user.role === 'ADMIN' ? null : row.deviceId;
+    const [tokens, dto] = await Promise.all([
+      this.tokens.issue(user, deviceId, userAgent),
+      this.mapper.toDto(user),
+      row.deviceId ? this.devices.touch(row.deviceId) : undefined,
+    ]);
+    return { user: dto, ...tokens };
   }
 
   /** Logging out on a device frees its slot (device limit), so another device can be used. */

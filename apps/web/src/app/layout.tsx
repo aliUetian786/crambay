@@ -3,6 +3,8 @@ import type { Metadata, Viewport } from 'next';
 import { MobileTabBar } from '@/components/MobileTabBar';
 import { Navbar } from '@/components/Navbar';
 import { VerifyBanner } from '@/components/VerifyBanner';
+import { API_URL } from '@/lib/api';
+import { sessionRestoreScript } from '@/lib/session-script';
 import { themeInitScript } from '@/lib/theme';
 import './globals.css';
 import { Providers } from './providers';
@@ -30,6 +32,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Sets the theme class before first paint so dark mode never flashes white. */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        {/* Starts restoring the login session while the app's JS is still downloading. */}
+        <script dangerouslySetInnerHTML={{ __html: sessionRestoreScript(API_URL) }} />
       </head>
       <body className="min-h-screen">
         <Providers>

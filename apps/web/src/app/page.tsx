@@ -31,7 +31,14 @@ function Home() {
   const { user } = useAuth();
   const router = useRouter();
   const [q, setQ] = useState('');
-  const home = useQuery({ queryKey: ['home', user?.id], queryFn: () => api<HomeData>('/notes/home') });
+  // The shared feeds are the same for everyone, so they come from the CDN (no token) and show at once,
+  // even while the session is still being restored. Only "for you" waits for the login.
+  const home = useQuery({ queryKey: ['home'], queryFn: () => api<HomeData>('/notes/home', { anonymous: true }) });
+  const forYou = useQuery({
+    queryKey: ['for-you', user?.id],
+    queryFn: () => api<NoteCardDto[]>('/notes/for-you'),
+    enabled: !!user?.profileCompleted && user.role !== 'ADMIN',
+  });
   const subjects = useFeaturedSubjects();
 
   return (
@@ -102,7 +109,7 @@ function Home() {
         <PageLoader />
       ) : (
         <>
-          {!!home.data?.forYou.length && <Section title="For your subjects" notes={home.data.forYou} />}
+          {!!forYou.data?.length && <Section title="For your subjects" notes={forYou.data} />}
           {!!home.data?.featured.length && <Section title="Featured notes" notes={home.data.featured} />}
           {home.data?.latest.length ? (
             <Section title="Recently added" notes={home.data.latest} />

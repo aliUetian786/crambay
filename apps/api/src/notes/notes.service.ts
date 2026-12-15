@@ -113,7 +113,7 @@ export class NotesService {
     return { featured: featured.map(toNoteCard), latest: latest.map(toNoteCard) };
   }
 
-  private async forYou(user: AuthUser) {
+  async forYou(user: AuthUser) {
     // One query: notes whose subject is one of the user's subjects (no separate round trip for the ids).
     const notes = await this.prisma.note.findMany({
       where: { ...visibleNoteWhere, subject: { users: { some: { userId: user.id } } }, sellerId: { not: user.id } },

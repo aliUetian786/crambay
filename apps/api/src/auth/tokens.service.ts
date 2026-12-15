@@ -37,9 +37,15 @@ export class TokensService {
     return { accessToken, refreshToken, accessTokenExpiresIn: env().JWT_ACCESS_TTL_SECONDS };
   }
 
-  /** Validates and rotates a refresh token. Returns the user and device it belonged to. */
-  async rotate(refreshToken: string): Promise<{ userId: string; deviceId: string | null }> {
-    const row = await this.prisma.refreshToken.findUnique({ where: { tokenHash: sha256(refreshToken) } });
+  /**
+   * First half of a rotation: the token must exist, be unused and unexpired. Replaying an already
+   * rotated token revokes every session of that user. Call markUsed() afterwards to finish rotating.
+   */
+  async check(refreshToken: string): Promise<{ id: string; userId: string; deviceId: string | null }> {
+    const row = await this.prisma.refreshToken.findUnique({
+      where: { tokenHash: sha256(refreshToken) },
+      select: { id: true, userId: true, deviceId: true, revokedAt: true, expiresAt: true },
+    });
     if (!row) throw new UnauthorizedException({ statusCode: 401, message: 'Session expired, please log in again', code: 'REFRESH_INVALID' });
     if (row.revokedAt) {
       // Token reuse: someone replayed an old token. Kill all sessions for safety.
@@ -47,8 +53,12 @@ export class TokensService {
       throw new UnauthorizedException({ statusCode: 401, message: 'Session expired, please log in again', code: 'REFRESH_REUSED' });
     }
     if (row.expiresAt < new Date()) throw new UnauthorizedException({ statusCode: 401, message: 'Session expired, please log in again', code: 'REFRESH_EXPIRED' });
-    await this.prisma.refreshToken.update({ where: { id: row.id }, data: { revokedAt: new Date() } });
-    return { userId: row.userId, deviceId: row.deviceId };
+    return { id: row.id, userId: row.userId, deviceId: row.deviceId };
+  }
+
+  /** Second half of a rotation: the old token can never be used again. */
+  async markUsed(id: string) {
+    await this.prisma.refreshToken.update({ where: { id }, data: { revokedAt: new Date() }, select: { id: true } });
   }
 
   /** Revokes one session. Returns the device it belonged to so the caller can free that slot. */

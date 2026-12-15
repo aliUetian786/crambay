@@ -1,5 +1,5 @@
 import { Controller, Get, Module } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
@@ -11,6 +11,7 @@ import { CatalogModule } from './catalog/catalog.module';
 import { DevicesModule } from './devices/devices.service';
 import { AuthGuard } from './common/auth.guard';
 import { Public } from './common/decorators';
+import { EdgeCacheInterceptor } from './common/edge-cache';
 import { MailModule } from './mail/mail.service';
 import { NotesModule } from './notes/notes.module';
 import { NotificationsModule } from './notifications/notifications.module';
@@ -53,6 +54,7 @@ class HealthController {
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: AuthGuard },
+    { provide: APP_INTERCEPTOR, useClass: EdgeCacheInterceptor },
   ],
 })
 export class AppModule {}

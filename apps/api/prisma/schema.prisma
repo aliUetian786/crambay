@@ -2,7 +2,9 @@
 // Docs: https://pris.ly/d/prisma-schema
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  // Load relations in the same SQL query (LATERAL JOIN) instead of one extra round trip per relation.
+  previewFeatures = ["relationJoins"]
 }
 
 datasource db {

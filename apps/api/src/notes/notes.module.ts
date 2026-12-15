@@ -29,6 +29,7 @@ import {
 import { ActivityService } from '../activity/activity.service';
 import type { AuthUser } from '../common/auth-user';
 import { CurrentUser, OptionalUser, Public, RequireVerified, Roles } from '../common/decorators';
+import { EdgeCache } from '../common/edge-cache';
 import { NOTE_UPLOAD_LIMIT } from '../common/files';
 import { ZodPipe } from '../common/zod.pipe';
 import { NotesService } from './notes.service';
@@ -39,19 +40,29 @@ import { PdfService } from './pdf.service';
 export class NotesController {
   constructor(private readonly notes: NotesService) {}
 
+  // Public lists change only when notes are approved/edited: anonymous visitors get them from the CDN.
   @Public()
+  @EdgeCache({ fresh: 30, stale: 600 })
   @Get()
   browse(@Query(new ZodPipe(browseNotesSchema)) q: BrowseNotesQuery) {
     return this.notes.browse(q);
   }
 
   @Public()
+  @EdgeCache({ fresh: 30, stale: 600 })
   @Get('home')
   home(@OptionalUser() user?: AuthUser) {
     return this.notes.home(user);
   }
 
+  /** Only the personalised "for you" list, so the web can take the shared home feeds from the CDN. */
+  @Get('for-you')
+  forYou(@CurrentUser() user: AuthUser) {
+    return this.notes.forYou(user);
+  }
+
   @Public()
+  @EdgeCache({ fresh: 30, stale: 600 })
   @Get(':id')
   detail(@Param('id') id: string, @OptionalUser() user?: AuthUser) {
     return this.notes.detail(id, user);

@@ -45,7 +45,8 @@ function Browse() {
 
   const notes = useQuery({
     queryKey: ['browse', filters],
-    queryFn: () => api<Paginated<NoteCardDto>>('/notes', { query: { ...filters, page, pageSize: 12 } }),
+    // Same results for everyone: sent without the token so the CDN can answer.
+    queryFn: () => api<Paginated<NoteCardDto>>('/notes', { query: { ...filters, page, pageSize: 12 }, anonymous: true }),
     placeholderData: keepPreviousData,
   });
 

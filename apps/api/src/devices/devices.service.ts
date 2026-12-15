@@ -117,9 +117,19 @@ export class DevicesService {
 
   /** Used by token refresh: the device must still be signed in. */
   async assertActive(deviceId: string) {
+    if (!(await this.isActive(deviceId))) throw signedOut();
+    await this.touch(deviceId);
+  }
+
+  /** Whether the device is still signed in (one indexed lookup, no write). */
+  async isActive(deviceId: string): Promise<boolean> {
     const d = await this.prisma.device.findUnique({ where: { id: deviceId }, select: { revokedAt: true } });
-    if (!d || d.revokedAt) throw new UnauthorizedException({ statusCode: 401, message: 'You were signed out on this device. Please log in again.', code: 'DEVICE_SIGNED_OUT' });
-    await this.prisma.device.update({ where: { id: deviceId }, data: { lastSeenAt: new Date() } });
+    return !!d && !d.revokedAt;
+  }
+
+  /** Record that the device was just used (shown in "Your devices"). */
+  async touch(deviceId: string) {
+    await this.prisma.device.update({ where: { id: deviceId }, data: { lastSeenAt: new Date() }, select: { id: true } });
   }
 
   /** Sign a device out: frees its slot and deletes its sessions. */
@@ -183,3 +193,6 @@ export class DevicesController {
 @Global()
 @Module({ controllers: [DevicesController], providers: [DevicesService], exports: [DevicesService] })
 export class DevicesModule {}
+
+export const signedOut = () =>
+  new UnauthorizedException({ statusCode: 401, message: 'You were signed out on this device. Please log in again.', code: 'DEVICE_SIGNED_OUT' });

@@ -3,7 +3,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import type { AuthResponse, CompleteProfileInput, LoginInput, RegisterInput, UserDto } from '@noteloop/shared';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { api, onAuthChange, refreshSession, setAccessToken } from './api';
+import { api, onAuthChange, restoreSession, setAccessToken } from './api';
 
 interface AuthState {
   user: UserDto | null;
@@ -27,7 +27,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Restore the session from the refresh cookie on first load.
   useEffect(() => {
     const off = onAuthChange((auth) => setUser(auth?.user ?? null));
-    refreshSession().finally(() => setLoading(false));
+    // Usually already in flight (started in <head>); instant for visitors with no session.
+    restoreSession()
+      .then((auth) => setUser(auth?.user ?? null))
+      .finally(() => setLoading(false));
     return () => {
       off();
     };

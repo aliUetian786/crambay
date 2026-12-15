@@ -1,12 +1,15 @@
 import { Controller, Get, Global, Module, Query } from '@nestjs/common';
 import { MAX_PREVIEW_PAGES } from '@noteloop/shared';
 import { Public } from '../common/decorators';
+import { EdgeCache } from '../common/edge-cache';
 import { SettingsService } from '../settings/settings.service';
 import { CatalogService } from './catalog.service';
 
 /** Public lookup data used by sign-up forms and browse filters. */
 @Controller('catalog')
 @Public()
+// Same for everyone and rarely edited: the CDN answers for 2 minutes, then refreshes in the background.
+@EdgeCache({ fresh: 120, stale: 86_400 })
 export class CatalogController {
   constructor(
     private readonly catalog: CatalogService,
