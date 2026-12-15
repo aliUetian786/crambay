@@ -37,8 +37,10 @@ function Home() {
   return (
     <div className="space-y-9 sm:space-y-14">
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-primary px-5 py-8 text-on-primary sm:px-12 sm:py-20">
-        <div className="absolute -top-24 -right-24 size-72 rounded-full bg-on-primary/10 blur-2xl" />
+      <section className="relative overflow-hidden rounded-3xl bg-linear-to-br from-primary via-primary to-primary-ink px-5 py-8 text-on-primary shadow-lg sm:px-12 sm:py-20 dark:to-primary">
+        {/* Soft glows from the theme's own colours: a light one top-right, a warm accent one bottom-left. */}
+        <div className="absolute -top-24 -right-24 size-80 rounded-full bg-on-primary/15 blur-3xl" />
+        <div className="absolute -bottom-32 -left-20 size-72 rounded-full bg-accent/30 blur-3xl dark:bg-accent/20" />
         <div className="relative max-w-2xl">
           <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-on-primary/15 px-3 py-1 text-[11px] font-semibold tracking-wide uppercase sm:text-xs">
             <BadgeCheck className="size-4" /> Notes reviewed by our team
